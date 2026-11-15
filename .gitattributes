@@ -1,0 +1,16 @@
+# Переводы строк: везде LF (как в Linux), потому что код работает в Linux-контейнере.
+# Без этого Git на Windows превращал бы LF в CRLF при каждом извлечении файлов.
+* text=auto eol=lf
+
+# Скрипты PowerShell — с переводами строк Windows.
+*.ps1 text eol=crlf
+
+# Двоичные файлы не трогаем.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

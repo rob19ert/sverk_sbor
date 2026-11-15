@@ -1,0 +1,36 @@
+# Окружение для РАЗРАБОТКИ. Продакшен-вариант сделаем на этапе 10.
+services:
+  # База данных PostgreSQL 16.
+  db:
+    image: postgres:16
+    env_file: .env
+    volumes:
+      # Данные базы хранятся в именованном томе и переживают перезапуск
+      # и пересоздание контейнеров.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Сайт стартует только когда база готова принимать подключения.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Само приложение Django.
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    volumes:
+      # Код с вашего компьютера подключён внутрь контейнера:
+      # правите файл — сервер сам перезапускается.
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

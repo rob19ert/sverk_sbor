@@ -1,0 +1,61 @@
+{% load static people %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Портал{% endblock %} — Сборочный отдел</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+{# Токен CSRF для всех HTMX-запросов: без него Django отклонит POST. #}
+<body class="bg-body-tertiary" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+{% if user.is_authenticated %}
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'home' %}">Сборочный отдел</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#mainMenu" aria-controls="mainMenu"
+            aria-expanded="false" aria-label="Открыть меню">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainMenu">
+      <ul class="navbar-nav me-auto">
+        {% for name, title in menu_items %}
+          <li class="nav-item">
+            <a class="nav-link{% if request.resolver_match.url_name == name %} active{% endif %}"
+               {% if request.resolver_match.url_name == name %}aria-current="page"{% endif %}
+               href="{% url name %}">{{ title }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="d-flex align-items-center gap-2 text-white-50 py-2 py-lg-0">
+        <span>{{ user|person }}</span>
+        <form method="post" action="{% url 'logout' %}" class="m-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-light btn-sm">Выйти</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<main class="container py-3 py-md-4">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

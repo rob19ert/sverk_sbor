@@ -1,0 +1,37 @@
+# Секреты: .env и любые его варианты (.env.prod и т.п.), кроме образца
+.env
+.env.*
+!.env.example
+
+# База данных: основная живёт в Docker-томе pgdata (вне папки проекта),
+# но на всякий случай — локальные базы, дампы и резервные копии
+*.sqlite3
+*.sqlite3-journal
+*.sql
+*.sql.gz
+*.dump
+*.backup
+backups/
+
+# Сертификаты и закрытые ключи (HTTPS для Caddy) — это тоже секреты
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Django
+/media/
+/staticfiles/
+*.log
+
+# Редакторы и система
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load people %}
+{% block title %}Блокировка сотрудника{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-10 col-lg-8">
+    <h1 class="h4 mb-3">Блокировка: {{ target|person }}</h1>
+
+    {% for error in errors %}
+      <div class="alert alert-danger">{{ error }}</div>
+    {% endfor %}
+
+    {% if tails %}
+      <div class="alert alert-warning">
+        У сотрудника есть незакрытые дела. Передайте их другим людям или закройте —
+        после этого блокировка станет доступна.
+      </div>
+      <div class="list-group mb-3">
+        {% for tail in tails %}
+          <div class="list-group-item">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+              <strong>{{ tail.title }}</strong>
+              {% if tail.url %}<a href="{{ tail.url }}" class="btn btn-outline-primary btn-sm">Перейти</a>{% endif %}
+            </div>
+            {% if tail.items %}
+              <ul class="small mb-0 mt-1">
+                {% for item in tail.items %}<li>{{ item }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% elif not errors %}
+      <div class="alert alert-success">Незакрытых дел нет.</div>
+    {% endif %}
+
+    <form method="post" class="card card-body shadow-sm">
+      {% csrf_token %}
+      <p class="mb-2">Заблокированный сотрудник не сможет войти, все его открытые входы завершатся.
+         В истории он останется с пометкой «(уволен)». Разблокировать можно в любой момент.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-danger" {% if tails or errors %}disabled{% endif %}>Заблокировать</button>
+        <a href="{% url 'staff_list' %}" class="btn btn-outline-secondary">Назад</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

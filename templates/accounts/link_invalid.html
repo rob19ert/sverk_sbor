@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Ссылка недействительна{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+    <div class="card shadow-sm mt-2">
+      <div class="card-body">
+        <h1 class="h4 mb-2">Ссылка не работает</h1>
+        <p class="mb-3">Срок действия ссылки истёк, она уже была использована или её отменили.
+           Попросите администратора портала прислать новую.</p>
+        <a href="{% url 'login' %}" class="btn btn-outline-primary">На страницу входа</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Пригласить сотрудника{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h3 mb-3">Пригласить сотрудника</h1>
+    <form method="post" class="card card-body shadow-sm">
+      {% csrf_token %}
+      {{ form|crispy }}
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Создать ссылку</button>
+        <a href="{% url 'staff_list' %}" class="btn btn-outline-secondary">Назад</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
