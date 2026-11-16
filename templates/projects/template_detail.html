@@ -2,8 +2,7 @@
 {% load project_tags %}
 {% block title %}Шаблон: {{ template.name }}{% endblock %}
 {% block content %}
-<a href="{% url 'templates_list' %}" class="small">← Шаблоны</a>
-<h1 class="h3 mt-1 mb-3 text-break">Шаблон: {{ template.name }}</h1>
+{% include "projects/_template_header.html" %}
 
 {% if unavailable %}
   <div class="alert alert-warning">{{ unavailable }} Новые проекты из этого шаблона не создаются.</div>

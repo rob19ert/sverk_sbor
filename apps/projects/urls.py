@@ -1,8 +1,10 @@
 from django.urls import path
 
-from . import views
+from . import bom_views, views
 
 editor = "projects/stages/<str:kind>/<int:owner>/"
+# BOM: kind = template / project, owner = id шаблона или проекта. Всё — только руководителям.
+bom = "projects/bom/<str:kind>/<int:owner>/"
 
 urlpatterns = [
     path("projects/", views.projects_list, name="projects"),
@@ -27,4 +29,15 @@ urlpatterns = [
     path(editor + "<int:stage>/rename/", views.stage_rename, name="stage_rename"),
     path(editor + "<int:stage>/move/<str:direction>/", views.stage_move, name="stage_move"),
     path(editor + "<int:stage>/remove/", views.stage_remove, name="stage_remove"),
+    path(bom, bom_views.bom_page, name="bom_page"),
+    path(bom + "picker/", bom_views.bom_picker, name="bom_picker"),
+    path(bom + "picker/<int:item>/", bom_views.bom_pick_item, name="bom_pick_item"),
+    path(bom + "add/", bom_views.bom_add, name="bom_add"),
+    path(bom + "line/<int:line>/edit/", bom_views.bom_line_edit, name="bom_line_edit"),
+    path(bom + "line/<int:line>/move/", bom_views.bom_line_move, name="bom_line_move"),
+    path(bom + "line/<int:line>/replace/", bom_views.bom_line_replace, name="bom_line_replace"),
+    path(bom + "line/<int:line>/delete/", bom_views.bom_line_delete, name="bom_line_delete"),
+    path(bom + "folder/add/", bom_views.bom_folder_add, name="bom_folder_add"),
+    path(bom + "folder/<int:folder>/rename/", bom_views.bom_folder_rename, name="bom_folder_rename"),
+    path(bom + "folder/<int:folder>/delete/", bom_views.bom_folder_delete, name="bom_folder_delete"),
 ]

@@ -1,0 +1,51 @@
+{# Строка BOM. Переменные: line, kind, oid, can_edit. #}
+<div class="list-group-item{% if line.item.is_discontinued %} list-group-item-warning{% elif line.item.is_archived %} list-group-item-secondary{% endif %}">
+  <div class="row g-2 align-items-center">
+    <div class="col-12 col-md-5 text-break">
+      <a href="{% url 'item_detail' line.item.pk %}">{{ line.item.name }}</a>
+      {% if line.note %}<br><small class="text-body-secondary">{{ line.note }}</small>{% endif %}
+    </div>
+    <div class="col-6 col-md-2">
+      <span class="small text-body-secondary d-md-none">Нужно:</span> {{ line.quantity }}
+    </div>
+    <div class="col-6 col-md-2">
+      <span class="small text-body-secondary d-md-none">На складе:</span>
+      <span class="{% if line.is_short %}text-danger fw-semibold{% endif %}">{{ line.stock }}</span>
+    </div>
+    {% if can_edit %}
+      <div class="col-12 col-md-3 d-flex flex-wrap gap-1 justify-content-md-end">
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'bom_line_edit' kind oid line.pk %}"
+           hx-get="{% url 'bom_line_edit' kind oid line.pk %}" hx-target="#bom-modal-body"
+           data-bs-toggle="modal" data-bs-target="#bom-modal">Изменить</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'bom_line_move' kind oid line.pk %}"
+           hx-get="{% url 'bom_line_move' kind oid line.pk %}" hx-target="#bom-modal-body"
+           data-bs-toggle="modal" data-bs-target="#bom-modal">В папку</a>
+        <form method="post" action="{% url 'bom_line_delete' kind oid line.pk %}" class="m-0"
+              hx-post="{% url 'bom_line_delete' kind oid line.pk %}" hx-target="#bom" hx-swap="outerHTML"
+              hx-confirm="Удалить строку «{{ line.item.name }}»?">
+          {% csrf_token %}
+          <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Удалить строку «{{ line.item.name }}»">Удалить</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if line.item.is_discontinued %}
+    <div class="small mt-2 d-flex flex-wrap align-items-center gap-2">
+      <span>
+        <strong>Снят с производства</strong>, замена:
+        {% if line.item.replacement %}<a href="{% url 'item_detail' line.item.replacement.pk %}">{{ line.item.replacement.name }}</a>{% else %}не указана{% endif %}
+      </span>
+      {% if can_edit and line.item.replacement %}
+        <form method="post" action="{% url 'bom_line_replace' kind oid line.pk %}" class="m-0"
+              hx-post="{% url 'bom_line_replace' kind oid line.pk %}" hx-target="#bom" hx-swap="outerHTML"
+              hx-confirm="Заменить «{{ line.item.name }}» на «{{ line.item.replacement.name }}»? Количество и примечание сохранятся.">
+          {% csrf_token %}
+          <button class="btn btn-warning btn-sm" type="submit">Заменить на аналог</button>
+        </form>
+      {% endif %}
+    </div>
+  {% elif line.item.is_archived %}
+    <div class="small mt-2"><strong>В архиве каталога.</strong></div>
+  {% endif %}
+</div>

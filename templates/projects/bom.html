@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}BOM: {% if project %}{{ project.name }}{% else %}{{ template.name }}{% endif %}{% endblock %}
+{% block content %}
+{% if project %}
+  {% include "projects/_project_header.html" %}
+{% else %}
+  {% include "projects/_template_header.html" %}
+{% endif %}
+
+{% include "projects/_bom.html" %}
+
+{# Всплывающее окно: выбор из каталога и формы строк. Содержимое подгружает HTMX. #}
+<div class="modal fade" id="bom-modal" tabindex="-1" aria-labelledby="bom-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+    <div class="modal-content" id="bom-modal-body">
+      <div class="modal-body text-body-secondary">Загрузка…</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/bom.js' %}"></script>{% endblock %}

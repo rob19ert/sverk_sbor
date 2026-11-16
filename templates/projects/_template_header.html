@@ -1,0 +1,10 @@
+<a href="{% url 'templates_list' %}" class="small">← Шаблоны</a>
+<h1 class="h3 mt-1 mb-2 text-break">Шаблон: {{ template.name }}</h1>
+{% if show_bom %}{# Вкладки видит только руководитель и администратор: у сборщика BOM нет #}
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link{% if tab != 'bom' %} active{% endif %}" href="{% url 'template_detail' template.pk %}">Шаблон</a></li>
+    <li class="nav-item"><a class="nav-link{% if tab == 'bom' %} active{% endif %}" href="{% url 'bom_page' 'template' template.pk %}">BOM</a></li>
+  </ul>
+{% else %}
+  <div class="mb-3"></div>
+{% endif %}

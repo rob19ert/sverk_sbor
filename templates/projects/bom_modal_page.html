@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}BOM{% endblock %}
+{% block content %}
+{# То же, что во всплывающем окне, но отдельной страницей (если HTMX не сработал). #}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <a href="{{ bom_url }}" class="small">← К BOM</a>
+    <div class="card shadow-sm mt-2">{% include inner_template %}</div>
+  </div>
+</div>
+{% endblock %}

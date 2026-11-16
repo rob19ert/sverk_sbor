@@ -1,0 +1,34 @@
+{% with kind=owner.kind oid=owner.obj.pk %}
+<div class="modal-header">
+  <h2 class="modal-title h5 text-break" id="bom-modal-title">В другую папку: {{ line.item.name }}</h2>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+</div>
+<form method="post" action="{% url 'bom_line_move' kind oid line.pk %}"
+      hx-post="{% url 'bom_line_move' kind oid line.pk %}" hx-target="#bom" hx-swap="outerHTML">
+  {% csrf_token %}
+  <div class="modal-body">
+    {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+    {% if duplicate %}
+      <div class="alert alert-info">
+        В {% if duplicate.folder %}папке «{{ duplicate.folder.name }}»{% else %}блоке «Без папки»{% endif %}
+        уже есть эта позиция: <strong>{{ duplicate.quantity }}</strong> шт.<br>
+        Объединить строки? Получится {{ duplicate.quantity|add:line.quantity }} шт.
+      </div>
+      <input type="hidden" name="folder" value="{{ target }}">
+      <input type="hidden" name="merge" value="1">
+    {% else %}
+      <label for="move-folder" class="form-label">Папка</label>
+      <select name="folder" id="move-folder" class="form-select">
+        <option value="">— без папки —</option>
+        {% for f in folders %}
+          <option value="{{ f.pk }}"{% if target == f.pk|stringformat:"s" %} selected{% endif %}>{{ f.name }}</option>
+        {% endfor %}
+      </select>
+    {% endif %}
+  </div>
+  <div class="modal-footer">
+    <a href="{{ bom_url }}" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</a>
+    <button type="submit" class="btn btn-primary">{% if duplicate %}Объединить{% else %}Перенести{% endif %}</button>
+  </div>
+</form>
+{% endwith %}

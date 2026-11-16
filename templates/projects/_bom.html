@@ -1,0 +1,78 @@
+{# Блок BOM. Выводится ТОЛЬКО руководителю и администратору (все адреса — @manager_required). #}
+{% with kind=owner.kind oid=owner.obj.pk %}
+<div id="bom">
+  {% if bom_error %}<div class="alert alert-danger py-2">{{ bom_error }}</div>{% endif %}
+  {% if read_only_reason %}<div class="alert alert-secondary py-2">{{ read_only_reason }}</div>{% endif %}
+  {% if problems %}
+    <div class="alert alert-warning py-2">
+      В BOM {{ problems }} поз. снято с производства или убрано в архив каталога — замените их.
+    </div>
+  {% endif %}
+
+  {% if can_edit %}
+    <div class="d-flex flex-wrap gap-2 align-items-start mb-3">
+      <a class="btn btn-primary" href="{% url 'bom_picker' kind oid %}"
+         hx-get="{% url 'bom_picker' kind oid %}" hx-target="#bom-modal-body"
+         data-bs-toggle="modal" data-bs-target="#bom-modal">+ Компонент</a>
+      <form method="post" action="{% url 'bom_folder_add' kind oid %}" class="d-flex gap-2 m-0"
+            hx-post="{% url 'bom_folder_add' kind oid %}" hx-target="#bom" hx-swap="outerHTML">
+        {% csrf_token %}
+        <input type="text" name="name" maxlength="100" required class="form-control" placeholder="Новая папка" aria-label="Название новой папки">
+        <button type="submit" class="btn btn-outline-primary text-nowrap">+ Папка</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <p class="small text-body-secondary mb-2">
+    Строк: {{ lines_count }}. «На складе» — подсказка по текущему остатку: красная цифра — на складе меньше, чем нужно.
+  </p>
+
+  {# Заголовки столбцов — только на широком экране; на телефоне подписи у каждого значения. #}
+  <div class="row g-2 small text-body-secondary fw-semibold px-3 d-none d-md-flex">
+    <div class="col-md-5">Позиция</div>
+    <div class="col-md-2">Нужно</div>
+    <div class="col-md-2">На складе</div>
+  </div>
+
+  {% for g in groups %}
+    {% if g.folder or g.lines or not folders %}
+      <section class="mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-1">
+          <h2 class="h6 mb-0 text-break">
+            {% if g.folder %}📁 {{ g.folder.name }}{% else %}Без папки{% endif %}
+            <span class="text-body-secondary fw-normal">· {{ g.lines|length }}</span>
+          </h2>
+          {% if can_edit and g.folder %}
+            <details>
+              <summary class="small">Папка: переименовать, удалить</summary>
+              <form method="post" action="{% url 'bom_folder_rename' kind oid g.folder.pk %}" class="d-flex gap-2 mt-2"
+                    hx-post="{% url 'bom_folder_rename' kind oid g.folder.pk %}" hx-target="#bom" hx-swap="outerHTML">
+                {% csrf_token %}
+                <input type="text" name="name" value="{{ g.folder.name }}" maxlength="100" required class="form-control form-control-sm" aria-label="Новое название папки">
+                <button class="btn btn-outline-primary btn-sm" type="submit">Сохранить</button>
+              </form>
+              {% if not g.lines %}
+                <form method="post" action="{% url 'bom_folder_delete' kind oid g.folder.pk %}" class="mt-2"
+                      hx-post="{% url 'bom_folder_delete' kind oid g.folder.pk %}" hx-target="#bom" hx-swap="outerHTML"
+                      hx-confirm="Удалить пустую папку «{{ g.folder.name }}»?">
+                  {% csrf_token %}
+                  <button class="btn btn-outline-danger btn-sm" type="submit">Удалить папку</button>
+                </form>
+              {% else %}
+                <p class="small text-body-secondary mt-2 mb-0">Удалить можно только пустую папку.</p>
+              {% endif %}
+            </details>
+          {% endif %}
+        </div>
+        <div class="list-group">
+          {% for line in g.lines %}
+            {% include "projects/_bom_line.html" %}
+          {% empty %}
+            <div class="list-group-item small text-body-secondary">{% if g.folder %}Папка пуста.{% else %}BOM пока пуст.{% endif %}</div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endwith %}

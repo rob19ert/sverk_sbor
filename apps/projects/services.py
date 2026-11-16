@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.core.comments import add_comment
 from apps.core.permissions import is_admin, is_manager
 
+from .bom import copy_bom
 from .models import DefaultStage, Project, ProjectStage, TemplateStage
 from .signals import project_cancelled, project_returned
 
@@ -68,7 +69,7 @@ def create_template(template, user):
 def create_project(project, user):
     """Сохраняет новый проект и копирует этапы — всё в одной транзакции.
 
-    С шаблоном — этапы шаблона, без шаблона — этапы по умолчанию.
+    С шаблоном — этапы и BOM шаблона, без шаблона — этапы по умолчанию и пустой BOM.
     """
     if not is_manager(user):
         raise PermissionDenied
@@ -87,6 +88,10 @@ def create_project(project, user):
         ProjectStage.objects.create(
             project=project, name=s.name, order=i, description=s.description, created_by=user
         )
+    # BOM — в той же транзакции. Строки копируются без записей в историю:
+    # в ней достаточно «проект создан».
+    if project.template_id:
+        copy_bom(project.template, project, user)
     return project
 
 

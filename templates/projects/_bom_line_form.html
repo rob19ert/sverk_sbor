@@ -1,0 +1,26 @@
+{% with kind=owner.kind oid=owner.obj.pk %}
+<div class="modal-header">
+  <h2 class="modal-title h5 text-break" id="bom-modal-title">{{ line.item.name }}</h2>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+</div>
+<form method="post" action="{% url 'bom_line_edit' kind oid line.pk %}"
+      hx-post="{% url 'bom_line_edit' kind oid line.pk %}" hx-target="#bom" hx-swap="outerHTML">
+  {% csrf_token %}
+  <div class="modal-body">
+    {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+    <div class="mb-3">
+      <label for="line-quantity" class="form-label">Количество на весь проект <span class="text-danger">*</span></label>
+      <input type="number" name="quantity" id="line-quantity" value="{{ values.quantity }}" min="1" step="1" required
+             inputmode="numeric" class="form-control">
+    </div>
+    <div class="mb-1">
+      <label for="line-note" class="form-label">Примечание</label>
+      <input type="text" name="note" id="line-note" value="{{ values.note }}" maxlength="255" class="form-control">
+    </div>
+  </div>
+  <div class="modal-footer">
+    <a href="{{ bom_url }}" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</a>
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+  </div>
+</form>
+{% endwith %}

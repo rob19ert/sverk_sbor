@@ -6,9 +6,41 @@ from django.utils import timezone
 from apps.catalog.models import Item, Section
 
 from . import services
-from .models import Project, ProductTemplate, ProjectStage
+from .models import BomFolder, BomLine, Project, ProductTemplate, ProjectStage
 
 DEMO_PRODUCT = "Квадрокоптер учебный К-1"
+
+# BOM демо-шаблона: (папка или None, наименование позиции, количество, примечание).
+# Снятый микроконтроллер — нарочно, чтобы была видна жёлтая подсветка и «Заменить на аналог».
+DEMO_BOM = [
+    ("Электроника", "Резистор 10 кОм 0603", 40, ""),
+    ("Электроника", "Конденсатор 100 нФ 0603", 60, ""),
+    ("Электроника", "STM32F405RGT6 (старая ревизия)", 10, "по одному на изделие"),
+    ("Платы", "Плата ПК-1 ревизия B", 10, ""),
+    (None, "Конденсатор 10 мкФ 0805", 20, "запас"),
+]
+
+
+def seed_template_bom(template, user):
+    """Заполняет BOM шаблона, если он пуст. Модели — напрямую, минуя проверки:
+    снятая позиция в демо-BOM нужна намеренно."""
+    if template.bom_lines.exists():
+        return
+    folders = {}
+    for folder_name, item_name, quantity, note in DEMO_BOM:
+        item = Item.objects.filter(name=item_name).first()
+        if item is None:
+            continue
+        folder = None
+        if folder_name:
+            if folder_name not in folders:
+                folders[folder_name], _ = BomFolder.objects.get_or_create(
+                    template=template, name=folder_name, defaults={"created_by": user}
+                )
+            folder = folders[folder_name]
+        BomLine.objects.create(
+            template=template, folder=folder, item=item, quantity=quantity, note=note, created_by=user
+        )
 
 
 def seed_projects(manager):
@@ -23,6 +55,7 @@ def seed_projects(manager):
             ProductTemplate(item=item, description="Учебный квадрокоптер для курсов пилотирования."), manager
         )
         new_templates += 1
+    seed_template_bom(template, manager)
 
     today = timezone.localdate()
     demo = [

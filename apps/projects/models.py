@@ -8,6 +8,8 @@
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Lower
 from django.urls import reverse
 from django.utils import timezone
 from simple_history.models import HistoricalRecords
@@ -187,3 +189,79 @@ class ProjectStage(StageBase):
 
     def get_absolute_url(self):
         return reverse("stage_detail", args=[self.pk])
+
+
+# --- BOM (список компонентов) ---------------------------------------------------
+
+# Ровно одно из двух: принадлежит шаблону ИЛИ проекту.
+BOM_ONE_OWNER = Q(template__isnull=False, project__isnull=True) | Q(template__isnull=True, project__isnull=False)
+
+# Из каких разделов каталога можно добавлять позиции в BOM.
+BOM_SECTIONS = (Section.COMPONENTS, Section.BOARDS)
+
+
+class BomFolder(BaseModel):
+    template = models.ForeignKey(
+        ProductTemplate, verbose_name="Шаблон", null=True, blank=True,
+        on_delete=models.PROTECT, related_name="bom_folders",
+    )
+    project = models.ForeignKey(
+        Project, verbose_name="Проект", null=True, blank=True,
+        on_delete=models.PROTECT, related_name="bom_folders",
+    )
+    name = models.CharField("Название папки", max_length=100)
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "Папка BOM"
+        verbose_name_plural = "Папки BOM"
+        ordering = ["name"]
+        constraints = [
+            models.CheckConstraint(condition=BOM_ONE_OWNER, name="bom_folder_one_owner"),
+            models.UniqueConstraint(
+                Lower("name"), "template", "project", nulls_distinct=False,
+                name="bom_folder_unique_name",
+                violation_error_message="Папка с таким названием уже есть.",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class BomLine(BaseModel):
+    template = models.ForeignKey(
+        ProductTemplate, verbose_name="Шаблон", null=True, blank=True,
+        on_delete=models.PROTECT, related_name="bom_lines",
+    )
+    project = models.ForeignKey(
+        Project, verbose_name="Проект", null=True, blank=True,
+        on_delete=models.PROTECT, related_name="bom_lines",
+    )
+    folder = models.ForeignKey(
+        BomFolder, verbose_name="Папка", null=True, blank=True,
+        on_delete=models.PROTECT, related_name="lines",
+    )
+    item = models.ForeignKey(Item, verbose_name="Позиция", on_delete=models.PROTECT, related_name="bom_lines")
+    quantity = models.PositiveIntegerField("Количество")
+    note = models.CharField("Примечание", max_length=255, blank=True)
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "Строка BOM"
+        verbose_name_plural = "Строки BOM"
+        ordering = ["item__name"]
+        constraints = [
+            models.CheckConstraint(condition=BOM_ONE_OWNER, name="bom_line_one_owner"),
+            models.CheckConstraint(condition=Q(quantity__gt=0), name="bom_line_quantity_positive"),
+            # Одна позиция в одной папке (и в блоке «Без папки») — один раз.
+            models.UniqueConstraint(
+                fields=["template", "project", "folder", "item"], nulls_distinct=False,
+                name="bom_line_unique_item_in_folder",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.item.name} — {self.quantity} шт."

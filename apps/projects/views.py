@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 from apps.core.permissions import is_admin, is_manager, manager_required
 
 from . import services, stages
+from .bom import BomOwner, problem_lines_count
 from .forms import ProjectForm, TemplateCreateForm, TemplateForm
 from .history import project_history
 from .models import Project, ProductTemplate, ProjectStage
@@ -85,6 +86,8 @@ def template_detail(request, pk):
             "stage_set": stage_set,
             "stages": stage_set.stages(),
             "can_edit": is_manager(request.user),
+            "show_bom": is_manager(request.user),
+            "tab": "template",
             "unavailable": template.unavailable_reason(),
             "projects": template.projects.order_by("-created_at")[:20],
         },
@@ -124,6 +127,12 @@ def project_create(request):
             form.add_error("template", str(e))
         else:
             messages.success(request, f"Проект «{project.name}» создан.")
+            problems = problem_lines_count(BomOwner("project", project))
+            if problems:
+                messages.warning(
+                    request,
+                    f"В BOM {problems} поз. снято с производства или убрано в архив — замените их на вкладке BOM.",
+                )
             return redirect(project)
     return render(request, "projects/project_form.html", {"form": form, "title": "Новый проект"})
 
@@ -162,6 +171,7 @@ def _project_context(request, project, tab):
         "can_review": services.can_review(user, project),
         "done_needs_verify": project.status == S.IN_PROGRESS and not project.is_verified and is_manager(user),
         "can_edit": is_manager(user) and not project.is_closed,
+        "show_bom": is_manager(user),
     }
 
 
@@ -175,7 +185,8 @@ def project_detail(request, pk):
 def project_history_view(request, pk):
     project = get_object_or_404(Project, pk=pk)
     context = _project_context(request, project, "history")
-    context["history"] = project_history(project)
+    # Записи о BOM — только тем, кому виден BOM.
+    context["history"] = project_history(project, include_bom=is_manager(request.user))
     return render(request, "projects/project_history.html", context)
 
 

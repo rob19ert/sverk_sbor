@@ -8,5 +8,8 @@
 </div>
 <ul class="nav nav-tabs mb-3">
   <li class="nav-item"><a class="nav-link{% if tab == 'overview' %} active{% endif %}" href="{% url 'project_detail' project.pk %}">Проект</a></li>
+  {% if show_bom %}{# BOM — только руководителю и администратору #}
+    <li class="nav-item"><a class="nav-link{% if tab == 'bom' %} active{% endif %}" href="{% url 'bom_page' 'project' project.pk %}">BOM</a></li>
+  {% endif %}
   <li class="nav-item"><a class="nav-link{% if tab == 'history' %} active{% endif %}" href="{% url 'project_history' project.pk %}">История</a></li>
 </ul>
