@@ -1,12 +1,16 @@
 from django.conf import settings
 from django.contrib import messages
-from django.shortcuts import redirect, render
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 from django.views.static import serve
 
+from .comments import add_comment, comments_context, get_target
 from .context_processors import MENU_ITEMS
 from .forms import PortalSettingsForm
-from .models import PortalSettings
-from .permissions import admin_required
+from .models import Comment, PortalSettings
+from .permissions import admin_required, manager_required
 
 
 def home(request):
@@ -40,3 +44,77 @@ def media(request, path):
     На этапе 10 отдачу передадим Caddy, сохранив проверку входа.
     """
     return serve(request, path, document_root=settings.MEDIA_ROOT)
+
+
+# --- Комментарии ---------------------------------------------------------------
+
+COMMENT_MAX_LENGTH = 5000
+
+
+def _clean_comment_text(text):
+    text = (text or "").strip()
+    if not text:
+        return text, "Напишите текст комментария."
+    if len(text) > COMMENT_MAX_LENGTH:
+        return text, f"Слишком длинный комментарий (больше {COMMENT_MAX_LENGTH} знаков)."
+    return text, ""
+
+
+def _comments_response(request, target, error=""):
+    if request.htmx:
+        return render(request, "core/_comments.html", comments_context(target, request.user, error))
+    if error:
+        messages.error(request, error)
+    return redirect(target.get_absolute_url() + "#comments")
+
+
+@require_POST
+def comment_add(request, target, pk):
+    """Писать комментарии могут все вошедшие."""
+    obj = get_target(target, pk)
+    text, error = _clean_comment_text(request.POST.get("text"))
+    if not error:
+        add_comment(obj, request.user, text)
+    return _comments_response(request, obj, error)
+
+
+def comment_edit(request, pk):
+    comment = get_object_or_404(Comment, pk=pk)
+    if not comment.can_edit(request.user):
+        raise PermissionDenied
+    back_url = comment.target.get_absolute_url() + "#comments"
+    text, error = comment.text, ""
+    if request.method == "POST":
+        text, error = _clean_comment_text(request.POST.get("text"))
+        if not error:
+            if text != comment.text:
+                comment.text = text
+                comment.edited_at = timezone.now()
+                comment.save()
+            messages.success(request, "Комментарий исправлен.")
+            return redirect(back_url)
+    return render(request, "core/comment_edit.html", {"text": text, "error": error, "back_url": back_url})
+
+
+@manager_required
+@require_POST
+def comment_hide(request, pk):
+    comment = get_object_or_404(Comment, pk=pk)
+    if not comment.is_hidden:
+        comment.is_hidden = True
+        comment.hidden_by = request.user
+        comment.hidden_at = timezone.now()
+        comment.save()
+    return _comments_response(request, comment.target)
+
+
+@manager_required
+@require_POST
+def comment_unhide(request, pk):
+    comment = get_object_or_404(Comment, pk=pk)
+    if comment.is_hidden:
+        comment.is_hidden = False
+        comment.hidden_by = None
+        comment.hidden_at = None
+        comment.save()
+    return _comments_response(request, comment.target)

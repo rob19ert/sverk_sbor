@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Этап выполнен?{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h3 mb-3 text-break">Отметить «{{ stage.name }}» выполненным?</h1>
+    <div class="alert alert-warning">
+      У этапа остались незакрытые задачи:
+      <ul class="mb-0">{% for t in open_tasks %}<li>{{ t }}</li>{% endfor %}</ul>
+    </div>
+    <form method="post" action="{% url 'stage_status' stage.pk %}" class="d-flex flex-wrap gap-2">
+      {% csrf_token %}
+      <input type="hidden" name="status" value="done">
+      <input type="hidden" name="confirm" value="1">
+      {% if back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
+      <button type="submit" class="btn btn-success">Всё равно отметить</button>
+      <a href="{% url 'project_detail' stage.project.pk %}" class="btn btn-outline-secondary">Отмена</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

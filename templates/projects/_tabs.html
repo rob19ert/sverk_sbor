@@ -1,0 +1,17 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Проекты</h1>
+  {% if can_edit %}
+    <div class="d-flex flex-wrap gap-2">
+      {% if tab == "templates" %}
+        <a href="{% url 'template_create' %}" class="btn btn-primary">+ Шаблон</a>
+      {% else %}
+        <a href="{% url 'project_create' %}" class="btn btn-primary">+ Проект</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+<ul class="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden mb-3">
+  <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'active' %} active{% endif %}" href="{% url 'projects' %}">Активные</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'templates' %} active{% endif %}" href="{% url 'templates_list' %}">Шаблоны</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'archive' %} active{% endif %}" href="{% url 'projects_archive' %}">Архив</a></li>
+</ul>

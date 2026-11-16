@@ -1,0 +1,12 @@
+{% load people project_tags %}
+<a href="{% if project.is_closed %}{% url 'projects_archive' %}{% else %}{% url 'projects' %}{% endif %}" class="small">← Проекты</a>
+<h1 class="h3 mt-1 mb-2 text-break">{{ project.name }}</h1>
+<div class="d-flex flex-wrap gap-1 mb-3">
+  <span class="badge {{ project.status|status_badge }}">{{ project.get_status_display }}</span>
+  {% if project.is_verified %}<span class="badge text-bg-success">✓ Проверено: {{ project.verified_by|person }}, {{ project.verified_at|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
+  {% if project.is_overdue %}<span class="badge text-bg-danger">дедлайн прошёл</span>{% endif %}
+</div>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link{% if tab == 'overview' %} active{% endif %}" href="{% url 'project_detail' project.pk %}">Проект</a></li>
+  <li class="nav-item"><a class="nav-link{% if tab == 'history' %} active{% endif %}" href="{% url 'project_history' project.pk %}">История</a></li>
+</ul>

@@ -10,6 +10,11 @@
       {{ form|crispy }}
       <div><button type="submit" class="btn btn-primary">Сохранить</button></div>
     </form>
+    <div class="card card-body shadow-sm mt-3">
+      <h2 class="h5">Этапы по умолчанию</h2>
+      <p class="small text-body-secondary">Копируются в каждый новый шаблон изделия и в проект без шаблона.</p>
+      <div><a href="{% url 'stage_editor' 'default' 0 %}" class="btn btn-outline-primary">Редактировать этапы</a></div>
+    </div>
   </div>
 </div>
 {% endblock %}

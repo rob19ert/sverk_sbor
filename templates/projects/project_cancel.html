@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Отменить проект{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h3 mb-3 text-break">Отменить проект «{{ project.name }}»?</h1>
+    {% if error %}
+      <div class="alert alert-warning">{{ error }}</div>
+      <a href="{% url 'project_detail' project.pk %}" class="btn btn-outline-secondary">Назад</a>
+    {% else %}
+      <div class="card card-body shadow-sm">
+        <p>Отменённый проект уходит в архив. <strong>Вернуть его будет нельзя.</strong></p>
+        <p class="small text-body-secondary">Когда появятся задачи и склад, при отмене открытые задачи проекта получат статус «Отменена», а неподтверждённые списания будут считаться подтверждёнными.</p>
+        <form method="post" class="d-flex flex-wrap gap-2 m-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Да, отменить проект</button>
+          <a href="{% url 'project_detail' project.pk %}" class="btn btn-outline-secondary">Нет, назад</a>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

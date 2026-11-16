@@ -6,10 +6,14 @@ from .context_processors import MENU_ITEMS
 urlpatterns = [
     path("", views.home, name="home"),
     path("settings/", views.portal_settings, name="portal_settings"),
+    path("comments/add/<str:target>/<int:pk>/", views.comment_add, name="comment_add"),
+    path("comments/<int:pk>/edit/", views.comment_edit, name="comment_edit"),
+    path("comments/<int:pk>/hide/", views.comment_hide, name="comment_hide"),
+    path("comments/<int:pk>/unhide/", views.comment_unhide, name="comment_unhide"),
 ]
 
 # Разделы, у которых уже есть настоящие страницы (адреса — в своих приложениях).
-READY = {"home", "catalog"}
+READY = {"home", "catalog", "projects"}
 
 # Заглушки для остальных разделов меню: /tasks/, /projects/ и т.д.
 # По мере готовности разделов заменим на настоящие страницы.

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Вернуть в работу{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h3 mb-3 text-break">Вернуть в работу: «{{ project.name }}»</h1>
+    <form method="post" class="card card-body shadow-sm">
+      {% csrf_token %}
+      <label for="id_comment" class="form-label">Что нужно исправить <span class="text-danger">*</span></label>
+      <textarea name="comment" id="id_comment" rows="4" class="form-control{% if error %} is-invalid{% endif %}" required>{{ comment }}</textarea>
+      {% if error %}<div class="invalid-feedback">{{ error }}</div>{% endif %}
+      <div class="form-text mb-3">Комментарий появится в проекте. Отметка «Проверено» снимется, статус станет «В работе».</div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-warning">Вернуть в работу</button>
+        <a href="{% url 'project_detail' project.pk %}" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

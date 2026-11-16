@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load project_tags %}
+{% block title %}Шаблон: {{ template.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'templates_list' %}" class="small">← Шаблоны</a>
+<h1 class="h3 mt-1 mb-3 text-break">Шаблон: {{ template.name }}</h1>
+
+{% if unavailable %}
+  <div class="alert alert-warning">{{ unavailable }} Новые проекты из этого шаблона не создаются.</div>
+{% endif %}
+
+{% if can_edit %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    {% if not unavailable %}<a class="btn btn-primary btn-sm" href="{% url 'project_create' %}?template={{ template.pk }}">+ Проект из шаблона</a>{% endif %}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'template_edit' template.pk %}">Изменить описание</a>
+  </div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    {% if template.item.photo %}
+      <img src="{{ template.item.photo.url }}" alt="Фото: {{ template.name }}" class="img-fluid rounded border">
+    {% else %}
+      <div class="rounded border bg-body-secondary text-body-secondary d-flex align-items-center justify-content-center" style="aspect-ratio: 4 / 3">Нет фото</div>
+    {% endif %}
+    <p class="small mt-2 mb-0">Позиция каталога: <a href="{% url 'item_detail' template.item.pk %}">{{ template.item.name }}</a></p>
+  </div>
+  <div class="col-12 col-md-8">
+    <h2 class="h5">Описание</h2>
+    <p class="text-break">{{ template.description|default:"—"|linebreaksbr }}</p>
+
+    <h2 class="h5 mt-3">Этапы сборки</h2>
+    {% if can_edit %}
+      <p class="small text-body-secondary">{{ stage_set.hint }}</p>
+      {% include "projects/_stage_editor.html" %}
+    {% else %}
+      <ol class="list-group list-group-numbered">
+        {% for s in stages %}
+          <li class="list-group-item text-break">{{ s.name }}{% if s.description %}<br><small class="text-body-secondary">{{ s.description|linebreaksbr }}</small>{% endif %}</li>
+        {% empty %}
+          <li class="list-group-item text-body-secondary">Этапов нет.</li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+
+    <h2 class="h5 mt-4">Проекты из этого шаблона</h2>
+    <div class="list-group">
+      {% for p in projects %}
+        <a class="list-group-item list-group-item-action d-flex justify-content-between gap-2" href="{% url 'project_detail' p.pk %}">
+          <span class="text-break">{{ p.name }}</span>
+          <span class="badge {{ p.status|status_badge }} align-self-center">{{ p.get_status_display }}</span>
+        </a>
+      {% empty %}
+        <div class="list-group-item text-body-secondary">Проектов пока нет.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

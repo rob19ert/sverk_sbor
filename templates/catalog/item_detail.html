@@ -91,6 +91,19 @@
       </div>
     </div>
 
+    {% if item.section == "products" %}
+      <div class="mb-3">
+        <span class="fw-semibold">Шаблон изделия:</span>
+        {% if item.product_template %}
+          <a href="{% url 'template_detail' item.product_template.pk %}">открыть</a>
+        {% elif can_edit and not item.is_archived %}
+          <a href="{% url 'template_create' %}?item={{ item.pk }}">создать</a>
+        {% else %}
+          нет
+        {% endif %}
+      </div>
+    {% endif %}
+
     {% if replaces %}
       <div class="mb-3">
         <div class="fw-semibold mb-1">Является заменой для:</div>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load people project_tags %}
+{% block title %}Проекты{% endblock %}
+{% block content %}
+{% include "projects/_tabs.html" %}
+
+<div class="row g-3">
+  {% for p in projects %}
+    <div class="col-12 col-md-6 col-xl-4">
+      <a href="{% url 'project_detail' p.pk %}" class="card h-100 text-decoration-none text-body shadow-sm">
+        <div class="card-body">
+          <div class="d-flex flex-wrap justify-content-between gap-1 mb-2">
+            <span class="badge {{ p.status|status_badge }}">{{ p.get_status_display }}</span>
+            {% if p.is_verified %}<span class="badge text-bg-success">✓ Проверено</span>{% endif %}
+          </div>
+          <h2 class="h5 card-title text-break">{{ p.name }}</h2>
+          <div class="small text-body-secondary mb-2">
+            {{ p.get_kind_display }} · {{ p.quantity }} шт.<br>
+            Руководитель: {{ p.manager|person }}
+          </div>
+          <div class="small mb-1{% if p.is_overdue %} text-danger fw-semibold{% endif %}">
+            Дедлайн: {{ p.deadline|date:"SHORT_DATE_FORMAT" }}{% if p.is_overdue %} — просрочен{% endif %}
+          </div>
+          <div class="small mb-1">Выполнено {{ p.stages_done }} из {{ p.stages_total }} этапов</div>
+          <div class="progress" role="progressbar" aria-label="Выполнено этапов"
+               aria-valuenow="{{ p.stages_done }}" aria-valuemin="0" aria-valuemax="{{ p.stages_total }}" style="height: .5rem">
+            <div class="progress-bar bg-success" style="width: {{ p.stages_done|percent:p.stages_total }}%"></div>
+          </div>
+        </div>
+      </a>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="card card-body text-body-secondary">
+        {% if tab == "archive" %}В архиве пока ничего нет. Сюда попадают завершённые и отменённые проекты.{% else %}Активных проектов нет.{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

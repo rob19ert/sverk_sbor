@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load people %}
+{% block title %}История: {{ project.name }}{% endblock %}
+{% block content %}
+{% include "projects/_project_header.html" %}
+<ul class="list-group">
+  {% for e in history %}
+    <li class="list-group-item">
+      <div class="small text-body-secondary">{{ e.date|date:"SHORT_DATE_FORMAT" }} · {{ e.user|person }}</div>
+      <div class="text-break"><strong>{{ e.subject }}</strong>: {{ e.lines|join:"; " }}</div>
+    </li>
+  {% empty %}
+    <li class="list-group-item text-body-secondary">Записей нет.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

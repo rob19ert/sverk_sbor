@@ -1,4 +1,4 @@
-"""Тестовые пользователи и демо-каталог для проверки на своём компьютере.
+"""Тестовые пользователи, демо-каталог и проекты для проверки на своём компьютере.
 
     docker compose exec web python manage.py seed_demo
 
@@ -13,6 +13,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from apps.accounts.models import User
 from apps.catalog.demo import seed_catalog
+from apps.projects.demo import seed_projects
 from apps.core.permissions import ADMIN, ASSEMBLER, MANAGER
 
 DEMO_USERS = [
@@ -24,7 +25,7 @@ DEMO_USERS = [
 
 
 class Command(BaseCommand):
-    help = "Создаёт тестовых пользователей с разными ролями и демо-каталог (только при DEBUG=True)."
+    help = "Создаёт тестовых пользователей с разными ролями, демо-каталог и проекты (только при DEBUG=True)."
 
     def add_arguments(self, parser):
         parser.add_argument("--password", help="Пароль для всех тестовых пользователей (иначе — случайный).")
@@ -45,7 +46,10 @@ class Command(BaseCommand):
             action = "создан" if created else "обновлён"
             self.stdout.write(f"{username} ({', '.join(roles)}) — {action}")
 
-        cats, items = seed_catalog(User.objects.get(username="manager_demo"))
+        manager = User.objects.get(username="manager_demo")
+        cats, items = seed_catalog(manager)
         self.stdout.write(f"Каталог: новых категорий {cats}, новых позиций {items}")
+        templates, projects = seed_projects(manager)
+        self.stdout.write(f"Проекты: новых шаблонов {templates}, новых проектов {projects}")
 
         self.stdout.write(self.style.SUCCESS(f"Пароль для всех тестовых пользователей: {password}"))
