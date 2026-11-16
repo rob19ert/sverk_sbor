@@ -23,8 +23,8 @@
       <ul class="navbar-nav me-auto">
         {% for name, title in menu_items %}
           <li class="nav-item">
-            <a class="nav-link{% if request.resolver_match.url_name == name %} active{% endif %}"
-               {% if request.resolver_match.url_name == name %}aria-current="page"{% endif %}
+            <a class="nav-link{% if menu_active == name %} active{% endif %}"
+               {% if menu_active == name %}aria-current="page"{% endif %}
                href="{% url name %}">{{ title }}</a>
           </li>
         {% endfor %}

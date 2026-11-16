@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load people %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<nav aria-label="Путь">
+  <ol class="breadcrumb mb-2">
+    <li class="breadcrumb-item"><a href="{% url 'catalog_section' item.section %}">{{ section_label }}</a></li>
+    {% for crumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{% url 'catalog_category' crumb.pk %}">{{ crumb.name }}</a></li>
+    {% endfor %}
+  </ol>
+</nav>
+
+<h1 class="h3 mb-3 text-break">
+  {{ item.name }}
+  {% if item.is_discontinued %}<span class="badge text-bg-warning align-middle fs-6">снят с производства</span>{% endif %}
+  {% if item.is_archived %}<span class="badge text-bg-secondary align-middle fs-6">архив</span>{% endif %}
+</h1>
+
+{% if item.is_discontinued %}
+  <div class="alert alert-warning">
+    <strong>Снят с производства</strong> →
+    {% if item.replacement %}
+      замена: <a href="{% url 'item_detail' item.replacement.pk %}" class="alert-link">{{ item.replacement.name }}</a>{% if item.replacement.is_archived %} (в архиве){% endif %}
+    {% else %}
+      замена не указана.
+    {% endif %}
+  </div>
+{% endif %}
+{% if item.is_archived %}
+  <div class="alert alert-secondary">Позиция в архиве.</div>
+{% endif %}
+
+{% if can_edit %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'item_edit' item.pk %}">Изменить</a>
+    {% if not item.is_archived %}
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'item_move' item.pk %}">Переместить в другую категорию</a>
+      <form method="post" action="{% url 'item_archive' item.pk %}" class="m-0">
+        {% csrf_token %}
+        <button class="btn btn-outline-danger btn-sm" type="submit"
+                onclick="return confirm('Убрать позицию в архив?')">В архив</button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'item_restore' item.pk %}" class="m-0">
+        {% csrf_token %}
+        <button class="btn btn-outline-success btn-sm" type="submit">Вернуть из архива</button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-12 col-md-5">
+    {% if item.photo %}
+      <a href="{{ item.photo.url }}" target="_blank" rel="noopener">
+        <img src="{{ item.photo.url }}" alt="Фото: {{ item.name }}" class="img-fluid rounded border">
+      </a>
+    {% else %}
+      <div class="rounded border bg-body-secondary text-body-secondary d-flex align-items-center justify-content-center" style="aspect-ratio: 4 / 3">Нет фото</div>
+    {% endif %}
+  </div>
+
+  <div class="col-12 col-md-7">
+    <dl class="row mb-3">
+      <dt class="col-5 col-sm-4">Раздел</dt>
+      <dd class="col-7 col-sm-8">{{ section_label }}</dd>
+      <dt class="col-5 col-sm-4">Категория</dt>
+      <dd class="col-7 col-sm-8 text-break">{% if item.category %}{{ item.category.path }}{% else %}—{% endif %}</dd>
+      <dt class="col-5 col-sm-4">Мин. остаток</dt>
+      <dd class="col-7 col-sm-8">{{ item.min_stock }}</dd>
+      <dt class="col-5 col-sm-4">Примечание</dt>
+      <dd class="col-7 col-sm-8 text-break">{{ item.note|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-5 col-sm-4">Создал</dt>
+      <dd class="col-7 col-sm-8">{{ item.created_by|person }}, {{ item.created_at|date:"SHORT_DATE_FORMAT" }}</dd>
+      <dt class="col-5 col-sm-4">Изменено</dt>
+      <dd class="col-7 col-sm-8">{{ item.updated_at|date:"SHORT_DATE_FORMAT" }}</dd>
+    </dl>
+
+    <div class="card mb-3">
+      <div class="card-header fw-semibold">На складе</div>
+      <div class="card-body">
+        <p class="mb-2">Всего: <strong>{{ stock_total }}</strong></p>
+        {% if stock_locations %}
+          <ul class="mb-0">
+            {% for loc in stock_locations %}<li>{{ loc }}</li>{% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-body-secondary mb-0">Мест хранения нет.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if replaces %}
+      <div class="mb-3">
+        <div class="fw-semibold mb-1">Является заменой для:</div>
+        <ul class="mb-0">
+          {% for other in replaces %}<li><a href="{% url 'item_detail' other.pk %}">{{ other.name }}</a></li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<details class="mt-3">
+  <summary class="fw-semibold">История изменений</summary>
+  <ul class="list-group mt-2">
+    {% for entry in history %}
+      <li class="list-group-item small">
+        {{ entry.record.history_date|date:"SHORT_DATE_FORMAT" }} · {{ entry.record.history_user|person }} ·
+        {% if entry.record.history_type == "+" %}создана{% elif entry.record.history_type == "-" %}удалена{% elif entry.changed %}изменено: {{ entry.changed|join:", " }}{% else %}сохранена без изменений{% endif %}
+      </li>
+    {% empty %}
+      <li class="list-group-item small text-body-secondary">Записей нет.</li>
+    {% endfor %}
+  </ul>
+</details>
+{% endblock %}

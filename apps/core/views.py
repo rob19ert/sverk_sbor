@@ -1,5 +1,7 @@
+from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect, render
+from django.views.static import serve
 
 from .context_processors import MENU_ITEMS
 from .forms import PortalSettingsForm
@@ -29,3 +31,12 @@ def portal_settings(request):
         messages.success(request, "Настройки сохранены.")
         return redirect("portal_settings")
     return render(request, "core/settings.html", {"form": form})
+
+
+def media(request, path):
+    """Загруженные файлы (фото каталога) — только для вошедших.
+
+    Вход проверяет LoginRequiredMiddleware, как и для любой страницы.
+    На этапе 10 отдачу передадим Caddy, сохранив проверку входа.
+    """
+    return serve(request, path, document_root=settings.MEDIA_ROOT)

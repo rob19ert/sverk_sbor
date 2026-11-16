@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static crispy_forms_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h3 mb-1 text-break">{{ title }}</h1>
+    <p class="text-body-secondary mb-3">Раздел: {{ section_label }}</p>
+    <form method="post" enctype="multipart/form-data" class="card card-body shadow-sm">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {{ form.name|as_crispy_field }}
+      {% if form.category %}{{ form.category|as_crispy_field }}{% endif %}
+      {% if item.photo_thumb %}
+        <img src="{{ item.photo_thumb.url }}" alt="Текущее фото" class="rounded mb-2" style="max-width: 160px">
+      {% endif %}
+      {{ form.photo|as_crispy_field }}
+      {{ form.note|as_crispy_field }}
+      {{ form.is_discontinued|as_crispy_field }}
+
+      {# Замена: поиск по наименованию, выбранная позиция пишется в скрытое поле. #}
+      <div class="mb-3" data-show-if="#id_is_discontinued">
+        <label class="form-label" for="pick-q">Замена</label>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span id="replacement-name" class="fw-semibold text-break" data-empty="не выбрана">{{ form.replacement_label|default:"не выбрана" }}</span>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-pick-clear>Убрать</button>
+        </div>
+        {{ form.replacement }}
+        <input type="search" id="pick-q" name="pick_q" class="form-control" autocomplete="off" data-pick-search
+               placeholder="Начните вводить наименование аналога…"
+               hx-get="{% url 'item_pick' %}" hx-target="#pick-results"
+               hx-trigger="input changed delay:300ms, search"
+               hx-vals='{"section": "{{ item.section }}", "exclude": "{{ item.pk|default:"" }}"}'>
+        <div id="pick-results" class="list-group mt-1"></div>
+        <div class="form-text">Позиция из того же раздела.</div>
+        {% for error in form.replacement.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+
+      {{ form.min_stock|as_crispy_field }}
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="{{ back_url }}" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/catalog.js' %}"></script>{% endblock %}

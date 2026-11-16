@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Каталог{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Каталог</h1>
+
+{# Вкладки разделов. На узком экране прокручиваются вбок, а не переносятся. #}
+<ul class="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden mb-3">
+  {% for value, label in sections %}
+    <li class="nav-item">
+      <a class="nav-link text-nowrap{% if value == section %} active{% endif %}"
+         {% if value == section %}aria-current="page"{% endif %}
+         href="{% url 'catalog_section' value %}{% if filters_qs %}?{{ filters_qs }}{% endif %}">{{ label }}</a>
+    </li>
+  {% endfor %}
+</ul>
+
+<div class="row g-3">
+  {# Дерево категорий: слева на компьютере, сверху (свёрнуто) на телефоне. #}
+  <div class="col-12 col-md-4 col-lg-3">
+    <button class="btn btn-outline-secondary w-100 d-md-none" type="button"
+            data-bs-toggle="collapse" data-bs-target="#category-tree"
+            aria-expanded="false" aria-controls="category-tree">Категории</button>
+    <div class="collapse d-md-block mt-2 mt-md-0" id="category-tree">
+      <div class="card card-body p-2">
+        <a class="d-block px-2 py-1 rounded text-decoration-none fw-semibold {% if not category %}bg-primary text-white{% else %}link-body-emphasis{% endif %}"
+           href="{% url 'catalog_section' section %}{% if filters_qs %}?{{ filters_qs }}{% endif %}">{{ section_label }}</a>
+        {% include "catalog/_tree.html" with nodes=tree %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-8 col-lg-9">
+    <nav aria-label="Путь">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item">
+          {% if category %}<a href="{% url 'catalog_section' section %}{% if filters_qs %}?{{ filters_qs }}{% endif %}">{{ section_label }}</a>{% else %}{{ section_label }}{% endif %}
+        </li>
+        {% for crumb in breadcrumbs %}
+          {% if forloop.last %}
+            <li class="breadcrumb-item active" aria-current="page">{{ crumb.name }}</li>
+          {% else %}
+            <li class="breadcrumb-item"><a href="{% url 'catalog_category' crumb.pk %}{% if filters_qs %}?{{ filters_qs }}{% endif %}">{{ crumb.name }}</a></li>
+          {% endif %}
+        {% endfor %}
+      </ol>
+    </nav>
+
+    {% if category and category.is_archived %}
+      <div class="alert alert-secondary py-2">Категория в архиве.</div>
+    {% endif %}
+
+    {% if can_edit %}
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        {% if not category or not category.is_archived %}
+          <a class="btn btn-primary btn-sm" href="{% url 'item_create' %}?section={{ section }}{% if category %}&category={{ category.pk }}{% endif %}">+ Позиция</a>
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'category_create' %}?section={{ section }}{% if category %}&parent={{ category.pk }}{% endif %}">+ Категория</a>
+        {% endif %}
+        {% if category %}
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'category_edit' category.pk %}">Изменить категорию</a>
+          {% if category.is_archived %}
+            <form method="post" action="{% url 'category_restore' category.pk %}" class="m-0">
+              {% csrf_token %}
+              <button class="btn btn-outline-success btn-sm" type="submit">Вернуть из архива</button>
+            </form>
+          {% else %}
+            <form method="post" action="{% url 'category_archive' category.pk %}" class="m-0">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger btn-sm" type="submit"
+                      onclick="return confirm('Убрать категорию «{{ category.name|escapejs }}» в архив?')">В архив</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {# Поиск и фильтры. Поиск обновляет только список (HTMX), галочки — всю страницу. #}
+    <form method="get" action="{{ request.path }}" class="mb-3"
+          hx-get="{{ request.path }}" hx-target="#catalog-items" hx-push-url="true"
+          hx-trigger="submit, input changed delay:400ms from:#catalog-q, search from:#catalog-q">
+      <input type="search" class="form-control mb-2" id="catalog-q" name="q" value="{{ query }}"
+             placeholder="Поиск по наименованию во всём разделе" aria-label="Поиск" autocomplete="off">
+      <div class="d-flex flex-wrap gap-3">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="discontinued" value="1" id="f-discontinued"
+                 data-autosubmit {% if show_discontinued %}checked{% endif %}>
+          <label class="form-check-label" for="f-discontinued">показать снятые с производства</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="archived" value="1" id="f-archived"
+                 data-autosubmit {% if show_archived %}checked{% endif %}>
+          <label class="form-check-label" for="f-archived">показать архив</label>
+        </div>
+      </div>
+    </form>
+
+    <div id="catalog-items">
+      {% include "catalog/_items.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/catalog.js' %}"></script>{% endblock %}

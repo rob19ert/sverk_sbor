@@ -1,0 +1,15 @@
+{# Дерево категорий. Раскрыты только ветки до текущей категории. #}
+{% if nodes %}
+<ul class="list-unstyled mb-0 ps-3">
+  {% for node in nodes %}
+    <li>
+      <a class="d-block px-2 py-1 rounded text-decoration-none text-break {% if node.is_current %}bg-primary text-white{% elif node.cat.is_archived %}link-secondary{% else %}link-body-emphasis{% endif %}"
+         href="{% url 'catalog_category' node.cat.pk %}{% if filters_qs %}?{{ filters_qs }}{% endif %}">
+        <span class="d-inline-block text-center" style="width: 1em" aria-hidden="true">{% if node.has_children %}{% if node.is_open %}▾{% else %}▸{% endif %}{% endif %}</span>
+        {{ node.cat.name }}{% if node.cat.is_archived %} <small>(архив)</small>{% endif %}
+      </a>
+      {% include "catalog/_tree.html" with nodes=node.children %}
+    </li>
+  {% endfor %}
+</ul>
+{% endif %}

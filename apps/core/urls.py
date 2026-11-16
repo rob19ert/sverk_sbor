@@ -8,10 +8,13 @@ urlpatterns = [
     path("settings/", views.portal_settings, name="portal_settings"),
 ]
 
-# Заглушки для всех разделов меню, кроме главной: /tasks/, /projects/ и т.д.
+# Разделы, у которых уже есть настоящие страницы (адреса — в своих приложениях).
+READY = {"home", "catalog"}
+
+# Заглушки для остальных разделов меню: /tasks/, /projects/ и т.д.
 # По мере готовности разделов заменим на настоящие страницы.
 urlpatterns += [
     path(f"{name}/", views.stub, {"title": title}, name=name)
     for name, title in MENU_ITEMS
-    if name != "home"
+    if name not in READY
 ]

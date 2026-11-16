@@ -1,4 +1,6 @@
 """Пункты верхнего меню — доступны во всех шаблонах как `menu_items`."""
+from django.urls import NoReverseMatch, reverse
+
 from .permissions import is_admin
 
 MENU_ITEMS = [
@@ -22,4 +24,20 @@ def menu(request):
     user = getattr(request, "user", None)
     if user is not None and is_admin(user):
         items += ADMIN_MENU_ITEMS
-    return {"menu_items": items}
+    return {"menu_items": items, "menu_active": _active(request, items)}
+
+
+def _active(request, items):
+    """Какой пункт меню подсветить: тот, с чьего адреса начинается текущая страница
+    (например, «Каталог» — и на /catalog/, и на /catalog/item/5/)."""
+    path = getattr(request, "path", "")
+    best, best_len = None, 0
+    for name, _title in items:
+        try:
+            url = reverse(name)
+        except NoReverseMatch:
+            continue
+        matches = path == url or (url != "/" and path.startswith(url))
+        if matches and len(url) > best_len:
+            best, best_len = name, len(url)
+    return best

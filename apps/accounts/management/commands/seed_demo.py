@@ -1,4 +1,4 @@
-"""Тестовые пользователи для проверки ролей на своём компьютере.
+"""Тестовые пользователи и демо-каталог для проверки на своём компьютере.
 
     docker compose exec web python manage.py seed_demo
 
@@ -12,6 +12,7 @@ from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.accounts.models import User
+from apps.catalog.demo import seed_catalog
 from apps.core.permissions import ADMIN, ASSEMBLER, MANAGER
 
 DEMO_USERS = [
@@ -23,7 +24,7 @@ DEMO_USERS = [
 
 
 class Command(BaseCommand):
-    help = "Создаёт тестовых пользователей с разными ролями (только при DEBUG=True)."
+    help = "Создаёт тестовых пользователей с разными ролями и демо-каталог (только при DEBUG=True)."
 
     def add_arguments(self, parser):
         parser.add_argument("--password", help="Пароль для всех тестовых пользователей (иначе — случайный).")
@@ -43,5 +44,8 @@ class Command(BaseCommand):
             user.groups.set(Group.objects.filter(name__in=roles))
             action = "создан" if created else "обновлён"
             self.stdout.write(f"{username} ({', '.join(roles)}) — {action}")
+
+        cats, items = seed_catalog(User.objects.get(username="manager_demo"))
+        self.stdout.write(f"Каталог: новых категорий {cats}, новых позиций {items}")
 
         self.stdout.write(self.style.SUCCESS(f"Пароль для всех тестовых пользователей: {password}"))

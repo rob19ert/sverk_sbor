@@ -1,0 +1,8 @@
+{% for item in items %}
+  <button type="button" class="list-group-item list-group-item-action text-start text-break"
+          data-pick-id="{{ item.pk }}" data-pick-name="{{ item.name }}">
+    {{ item.name }}{% if item.is_discontinued %} <span class="badge text-bg-warning">снят</span>{% endif %}
+  </button>
+{% empty %}
+  {% if query %}<div class="list-group-item text-body-secondary">Ничего не найдено.</div>{% endif %}
+{% endfor %}
