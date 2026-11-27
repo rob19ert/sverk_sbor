@@ -1,3 +1,5 @@
+import uuid
+
 from django import forms
 
 from apps.accounts.models import User
@@ -94,3 +96,68 @@ class JournalFilterForm(forms.Form):
         super().__init__(*args, **kwargs)
         users = User.objects.filter(pk__in=StockOperation.objects.values("created_by")).distinct()
         self.fields["user"].choices = [("", "Все")] + [(str(u.pk), u.display_name) for u in users]
+
+
+# --- Шаг 8: формы для телефона ---------------------------------------------------
+
+
+class OnceForm(forms.Form):
+    """Форма с одноразовым номером: повторная отправка не создаёт вторую операцию."""
+
+    token = forms.UUIDField(widget=forms.HiddenInput, error_messages={"required": "Обновите страницу и попробуйте снова."})
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.is_bound:
+            self.initial.setdefault("token", uuid.uuid4())
+
+
+def stepper_field(label, min_value=1, max_value=MAX_QUANTITY):
+    """Количество с крупными кнопками −/+ (их рисует шаблон stock/_stepper.html)."""
+    return forms.IntegerField(
+        label=label, min_value=min_value, max_value=max_value,
+        widget=forms.NumberInput(attrs={"inputmode": "numeric", "class": "form-control form-control-lg text-center"}),
+    )
+
+
+class TaskChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, task):
+        where = f" · {task.project.name}" if task.project_id else ""
+        return f"{task.title}{where} (до {task.deadline:%d.%m.%Y})"
+
+
+class IssueForm(OnceForm):
+    task = TaskChoiceField(
+        label="Задача", queryset=None, empty_label="— выберите задачу —",
+        widget=forms.Select(attrs={"class": "form-select form-select-lg"}),
+        error_messages={"invalid_choice": "Выберите задачу из списка."},
+    )
+    quantity = stepper_field("Сколько взять")
+
+    def __init__(self, *args, tasks, box, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["task"].queryset = tasks
+        # Подсказка браузеру; настоящая проверка «не больше, чем в коробке» — в services.py.
+        self.fields["quantity"].widget.attrs["max"] = box.quantity
+        if not self.is_bound:
+            self.initial.setdefault("quantity", 1)
+            if len(tasks) == 1:
+                self.initial.setdefault("task", tasks[0].pk)
+
+
+class ReturnForm(OnceForm):
+    quantity = stepper_field("Сколько вернуть")
+
+    def __init__(self, *args, left, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["quantity"].widget.attrs["max"] = left
+        if not self.is_bound:
+            self.initial.setdefault("quantity", left)
+
+
+class DiscrepancyForm(OnceForm):
+    actual = stepper_field("Сколько лежит на самом деле", min_value=0)
+    comment = forms.CharField(
+        label="Комментарий", required=False, max_length=500,
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "Например: коробка вскрыта, часть рассыпана"}),
+    )

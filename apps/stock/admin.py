@@ -1,7 +1,7 @@
 from django.contrib import admin
 from simple_history.admin import SimpleHistoryAdmin
 
-from .models import Box, StockOperation, StorageLocation
+from .models import Box, Discrepancy, StockOperation, StorageLocation
 
 # Админка — только для суперпользователя и только для просмотра:
 # остатки меняются исключительно операциями (apps/stock/services.py).
@@ -31,5 +31,11 @@ class BoxAdmin(ReadOnlyMixin, admin.ModelAdmin):
 
 @admin.register(StockOperation)
 class StockOperationAdmin(ReadOnlyMixin, admin.ModelAdmin):
-    list_display = ("created_at", "kind", "box", "quantity_change", "quantity_after", "created_by")
+    list_display = ("created_at", "kind", "box", "quantity_change", "quantity_after", "confirmation", "created_by")
     list_filter = ("kind",)
+
+
+@admin.register(Discrepancy)
+class DiscrepancyAdmin(ReadOnlyMixin, admin.ModelAdmin):
+    list_display = ("created_at", "box", "recorded_quantity", "actual_quantity", "status", "created_by")
+    list_filter = ("status",)

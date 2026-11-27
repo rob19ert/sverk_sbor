@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Вернуть на склад{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <nav aria-label="Навигация" class="small mb-2"><a href="{{ issue.task.get_absolute_url }}">← Задача «{{ issue.task.title }}»</a></nav>
+    <h1 class="h4 mb-1">Вернуть на склад</h1>
+    {% include "stock/_box_head.html" %}
+    <p class="small">Взято {{ issue.created_at|date:"SHORT_DATE_FORMAT" }}: {{ issue.taken }} шт. Можно вернуть: <strong>{{ left }} шт.</strong> Возвращается в ту же коробку.</p>
+
+    {% if left <= 0 %}
+      <div class="alert alert-info">По этой строке возвращать больше нечего.</div>
+    {% elif issue.confirmation == "rejected" %}
+      <div class="alert alert-info">Списание отклонено — количество уже вернулось в коробку.</div>
+    {% else %}
+      <form method="post" class="card card-body shadow-sm" data-once>
+        {% csrf_token %}
+        {{ form.token }}
+        {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+        {% for error in form.token.errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+        {% include "stock/_stepper.html" with field=form.quantity %}
+        <button type="submit" class="btn btn-primary btn-lg w-100 py-3">Вернуть</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/stock.js' %}"></script>{% endblock %}

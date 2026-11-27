@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Сканировать{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h4 mb-2">Сканировать коробку</h1>
+
+    {% if not query %}
+      <div id="scanner" class="mb-2"
+           data-portal-url="{{ portal_url }}" data-code-length="{{ code_length }}" data-code-alphabet="{{ code_alphabet }}">
+        <div id="scan-video" class="rounded overflow-hidden bg-dark" style="min-height: 240px"></div>
+        <p id="scan-hint" class="small text-body-secondary mt-2 mb-0">Наведите камеру на QR-код на этикетке коробки.</p>
+      </div>
+      <div id="scan-message" class="alert d-none" role="status"></div>
+      <noscript><div class="alert alert-warning">Сканер работает только с включённым JavaScript. Введите код коробки ниже.</div></noscript>
+    {% endif %}
+
+    <form method="get" class="card card-body shadow-sm mt-3">
+      <label class="form-label fw-semibold" for="scan-q">Код коробки или название / место</label>
+      <div class="input-group input-group-lg">
+        <input type="search" name="q" id="scan-q" class="form-control" value="{{ query }}" maxlength="100"
+               autocomplete="off" autocapitalize="characters" placeholder="Например: K7MX4PQA или резистор 10к">
+        <button type="submit" class="btn btn-primary">Найти</button>
+      </div>
+      <div class="form-text">Код из 8 знаков напечатан под QR-кодом на этикетке.</div>
+    </form>
+
+    {% if query %}
+      <h2 class="h6 mt-3">Найдено{% if boxes|length == 30 %} (первые 30){% endif %}:</h2>
+      <div class="list-group shadow-sm">
+        {% for box in boxes %}
+          <a class="list-group-item list-group-item-action py-3" href="{{ box.get_absolute_url }}">
+            <div class="fw-semibold text-break">{{ box.item.name }}</div>
+            <div class="small text-body-secondary text-break"><span class="font-monospace">{{ box.code }}</span> · {{ box.location.full_name }} · {{ box.quantity }} шт.</div>
+          </a>
+        {% empty %}
+          <div class="list-group-item text-body-secondary">Ничего не найдено. Проверьте код или попробуйте часть названия.</div>
+        {% endfor %}
+      </div>
+      <a class="btn btn-outline-primary w-100 mt-3" href="{% url 'scan' %}">Открыть камеру снова</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+  {% if not query %}
+    <script src="{% static 'vendor/html5-qrcode/html5-qrcode.min.js' %}"></script>
+    <script src="{% static 'js/scan.js' %}"></script>
+  {% endif %}
+{% endblock %}

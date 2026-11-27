@@ -12,6 +12,7 @@
     <div class="small text-break"><a href="{{ op.box.get_absolute_url }}">{{ op.box.code }}</a> — {{ op.box.item.name }}</div>
   {% endif %}
   {% if op.kind == "move" %}<div class="small text-break">{{ op.from_location.full_name }} → {{ op.to_location.full_name }}</div>{% endif %}
-  {% if op.task %}<div class="small text-break">Задача: <a href="{{ op.task.get_absolute_url }}">{{ op.task.title }}</a>{% if op.confirmation %} · {{ op.get_confirmation_display }}{% endif %}</div>{% endif %}
+  {% if op.task %}<div class="small text-break">Задача: <a href="{{ op.task.get_absolute_url }}">{{ op.task.title }}</a>{% if op.confirmation %} · <span class="{% if op.confirmation == 'pending' %}text-warning-emphasis fw-semibold{% elif op.confirmation == 'rejected' %}text-danger{% endif %}">{{ op.get_confirmation_display }}</span>{% if op.confirmed_by_id and op.confirmed_by_id != op.created_by_id %} ({{ op.confirmed_by|person }}){% endif %}{% endif %}</div>{% endif %}
+  {% if op.source_operation_id %}<div class="small text-body-secondary">По списанию от {{ op.source_operation.created_at|date:"SHORT_DATE_FORMAT" }} ({{ op.source_operation.taken }} шт.)</div>{% endif %}
   {% if op.reason %}<div class="small text-break text-body-secondary">Причина: {{ op.reason }}</div>{% endif %}
 </li>

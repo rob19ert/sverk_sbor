@@ -26,6 +26,43 @@
     if (search) search.value = "";
   });
 
+  // Кнопки −/+ у количества (шаблон stock/_stepper.html). Границы — min/max поля.
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-step]");
+    if (!btn) return;
+    var input = btn.closest("[data-stepper]").querySelector("input");
+    var value = parseInt(input.value, 10);
+    if (isNaN(value)) value = 0;
+    value += parseInt(btn.dataset.step, 10);
+    var min = input.min !== "" ? parseInt(input.min, 10) : 0;
+    if (value < min) value = min;
+    if (input.max !== "" && value > parseInt(input.max, 10)) value = parseInt(input.max, 10);
+    input.value = value;
+  });
+
+  // Защита от двойного нажатия: после отправки кнопки формы блокируются.
+  // Блокируем чуть позже — иначе браузер не отправит значение нажатой кнопки.
+  // Настоящая защита — на сервере (одноразовый номер формы), это только удобство.
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (!form.matches("[data-once]")) return;
+    if (form.dataset.sent) { e.preventDefault(); return; }
+    form.dataset.sent = "1";
+    setTimeout(function () {
+      form.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = true; });
+    }, 0);
+  });
+
+  // Вернулись на страницу кнопкой «Назад» — снова разрешаем отправку (номер формы тот же,
+  // так что повтор всё равно не создаст вторую операцию).
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    document.querySelectorAll("form[data-once]").forEach(function (form) {
+      delete form.dataset.sent;
+      form.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = false; });
+    });
+  });
+
   // Enter в поиске позиции не должен отправлять всю форму.
   document.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.matches("[data-pick-search]")) e.preventDefault();

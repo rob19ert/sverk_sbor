@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load people task_tags comments %}
+{% load people task_tags comments stock_tags %}
 {% block title %}{{ task.title }}{% endblock %}
 {% block content %}
 <nav aria-label="Навигация" class="small mb-2"><a href="{% url 'tasks' %}">← Задачи</a></nav>
@@ -43,6 +43,8 @@
     {% if task.description %}<div class="mt-3 text-break">{{ task.description|linebreaksbr }}</div>{% endif %}
   </div>
 </div>
+
+{% task_stock task %}
 
 {% comments_block task %}
 {% endblock %}

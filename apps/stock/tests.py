@@ -11,7 +11,7 @@ from django.urls import reverse
 
 from apps.accounts.models import User
 from apps.catalog.models import Item, Section
-from apps.core.permissions import ADMIN, ASSEMBLER, MANAGER
+from apps.core.permissions import ADMIN, ASSEMBLER, MANAGER, ROLE_NAMES
 
 from . import services
 from .models import CODE_ALPHABET, CODE_LENGTH, Box, StockOperation, StorageLocation
@@ -306,7 +306,17 @@ class StockLowTests(StockTestCase):
         self.assertEqual(calls, [])
 
 
-class ConcurrentWriteOffTests(TransactionTestCase):
+class RolesExistMixin:
+    """TransactionTestCase очищает базу целиком, вместе с группами-ролями из миграции, —
+    поэтому перед каждым таким тестом создаём роли заново."""
+
+    def setUp(self):
+        super().setUp()
+        for name in ROLE_NAMES:
+            Group.objects.get_or_create(name=name)
+
+
+class ConcurrentWriteOffTests(RolesExistMixin, TransactionTestCase):
     """Два списания одновременно из разных подключений к базе: блокировка не даёт уйти в минус."""
 
     def test_two_writeoffs_at_once(self):

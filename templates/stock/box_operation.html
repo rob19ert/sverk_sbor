@@ -14,7 +14,7 @@
       {{ form|crispy }}
       <div class="d-flex flex-wrap gap-2">
         <button type="submit" class="btn btn-primary">Сохранить</button>
-        <a href="{{ box.get_absolute_url }}" class="btn btn-outline-secondary">Отмена</a>
+        <a href="{{ cancel_url|default:box.get_absolute_url }}" class="btn btn-outline-secondary">Отмена</a>
       </div>
     </form>
   </div>

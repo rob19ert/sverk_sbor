@@ -32,6 +32,20 @@
       </div>
     </div>
 
+    {% if not box.is_archived %}
+      <div class="d-grid gap-2 mt-3">
+        {% if can_issue %}
+          <a class="btn btn-primary btn-lg py-3" href="{% url 'box_issue' box.code %}">Взять под задачу</a>
+        {% elif box.quantity %}
+          <div class="small text-body-secondary">Взять под задачу нельзя: у вас нет открытых задач.</div>
+        {% endif %}
+        <a class="btn btn-outline-warning" href="{% url 'box_discrepancy' box.code %}">Сообщить о расхождении</a>
+      </div>
+    {% endif %}
+    {% if open_discrepancies %}
+      <div class="alert alert-warning py-2 small mt-2 mb-0">По этой коробке открытых расхождений: {{ open_discrepancies }}. <a href="{% url 'stock_discrepancies' %}">Разобрать</a></div>
+    {% endif %}
+
     <div class="d-flex flex-wrap gap-2 mt-3">
       <a class="btn btn-outline-dark" href="{% url 'stock_labels' %}?box={{ box.code }}" target="_blank">Печать этикетки</a>
       {% if can_edit %}

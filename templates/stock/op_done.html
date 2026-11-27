@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Готово{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6 text-center">
+    <div class="card shadow-sm border-success border-2 mb-3">
+      <div class="card-body py-4">
+        <div class="display-6 fw-bold text-success mb-2">
+          {% if op.kind == "issue" %}Списано {{ op.taken }} шт.{% elif op.kind == "return" %}Возвращено {{ op.quantity_change }} шт.{% else %}{{ op.get_kind_display }} {{ op.signed_change }}{% endif %}
+        </div>
+        <div class="fs-4">{% if op.kind == "issue" %}осталось{% else %}в коробке{% endif %} {{ op.quantity_after }}</div>
+        <div class="small text-body-secondary text-break mt-2">
+          {{ box.item.name }} · <span class="font-monospace">{{ box.code }}</span>
+          {% if op.task %}<br>Задача: <a href="{{ op.task.get_absolute_url }}">{{ op.task.title }}</a>{% endif %}
+        </div>
+        {% if op.confirmation == "pending" %}
+          <div class="badge text-bg-warning fs-6 mt-3">Ждёт подтверждения руководителя</div>
+        {% endif %}
+      </div>
+    </div>
+    <a class="btn btn-primary btn-lg w-100 py-3 mb-2" href="{% url 'scan' %}">Сканировать следующую</a>
+    <a class="btn btn-outline-secondary w-100" href="{{ box.get_absolute_url }}">К коробке</a>
+  </div>
+</div>
+{% endblock %}
