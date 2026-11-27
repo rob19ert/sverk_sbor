@@ -1,21 +1,24 @@
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.static import serve
 
 from .comments import add_comment, comments_context, get_target
-from .context_processors import MENU_ITEMS
 from .forms import PortalSettingsForm
 from .models import Comment, PortalSettings
 from .permissions import admin_required, manager_required
+from .signals import comment_added
 
 
 def home(request):
-    sections = [item for item in MENU_ITEMS if item[0] != "home"]
-    return render(request, "core/home.html", {"sections": sections})
+    """Стартовая страница портала — список задач (настоящая главная появится на шаге 10)."""
+    from apps.tasks.views import task_list
+
+    return task_list(request)
 
 
 def stub(request, title):
@@ -74,7 +77,9 @@ def comment_add(request, target, pk):
     obj = get_target(target, pk)
     text, error = _clean_comment_text(request.POST.get("text"))
     if not error:
-        add_comment(obj, request.user, text)
+        with transaction.atomic():
+            comment = add_comment(obj, request.user, text)
+            comment_added.send(sender=type(obj), target=obj, comment=comment, user=request.user)
     return _comments_response(request, obj, error)
 
 

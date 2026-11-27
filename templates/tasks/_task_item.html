@@ -1,0 +1,19 @@
+{% load people task_tags %}
+{# Одна задача в списке. Просроченная — красная полоса слева и подпись «Просрочена» (не только цветом). #}
+<a href="{% url 'task_detail' task.pk %}"
+   class="list-group-item list-group-item-action py-2{% if task.is_overdue %} border-start border-danger border-4{% endif %}{% if task.is_closed %} text-body-secondary{% endif %}">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-1">
+    <span class="fw-semibold text-break">{{ task.title }}</span>
+    <span class="d-flex flex-wrap gap-1">
+      {% if task.is_overdue %}<span class="badge text-bg-danger">Просрочена</span>{% endif %}
+      <span class="badge {{ task.status|task_badge }}">{{ task.get_status_display }}</span>
+    </span>
+  </div>
+  <div class="small text-body-secondary d-flex flex-wrap column-gap-3">
+    <span{% if task.is_overdue %} class="text-danger fw-semibold"{% endif %}>Срок: {{ task.deadline|date:"SHORT_DATE_FORMAT" }}</span>
+    {% if show_project %}
+      <span class="text-break">{% if task.project %}{{ task.project.name }}{% if task.stage %} · {{ task.stage.name }}{% endif %}{% else %}Без проекта{% endif %}</span>
+    {% endif %}
+    <span class="text-break">{% for u in task.assignees.all %}{{ u|person }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+  </div>
+</a>

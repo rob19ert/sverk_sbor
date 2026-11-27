@@ -9,7 +9,8 @@ from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from apps.core.permissions import is_admin, is_manager, manager_required
+from apps.accounts.models import User
+from apps.core.permissions import admin_required, is_admin, is_manager, manager_required
 
 from . import services, stages
 from .bom import BomOwner, problem_lines_count
@@ -352,3 +353,24 @@ def stage_remove(request, kind, owner, stage):
     stage_set = _editor_set(request, kind, owner)
     stages.remove_stage(stage_set, stage, request.user)
     return _editor_response(request, stage_set)
+
+
+# --- Передача проекта со страницы блокировки ----------------------------------
+
+
+@admin_required
+@require_POST
+def project_handover(request, pk, user):
+    project = get_object_or_404(Project, pk=pk)
+    person = get_object_or_404(User, pk=user)
+    to = User.objects.filter(pk=request.POST.get("to") or 0).first()
+    if to is None:
+        messages.error(request, "Выберите, кому передать проект.")
+    else:
+        try:
+            services.transfer_project_manager(request.user, project, to)
+        except services.TransitionError as e:
+            messages.error(request, str(e))
+        else:
+            messages.success(request, f"Проект «{project.name}» передан: {to.display_name}.")
+    return redirect("user_block", pk=person.pk)

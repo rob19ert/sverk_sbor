@@ -78,15 +78,20 @@
     </dl>
 
     <div class="card mb-3">
-      <div class="card-header fw-semibold">На складе</div>
+      <div class="card-header fw-semibold d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>На складе</span>
+        {% if can_receive %}<a class="btn btn-sm btn-outline-primary" href="{% url 'stock_receive' %}?item={{ item.pk }}">+ Приход</a>{% endif %}
+      </div>
       <div class="card-body">
-        <p class="mb-2">Всего: <strong>{{ stock_total }}</strong></p>
+        <p class="mb-2">Всего: <strong>{{ stock_total }}</strong>{% if item.min_stock and stock_total <= item.min_stock %} <span class="badge text-bg-warning">не больше минимума ({{ item.min_stock }})</span>{% endif %}</p>
         {% if stock_locations %}
-          <ul class="mb-0">
-            {% for loc in stock_locations %}<li>{{ loc }}</li>{% endfor %}
+          <ul class="list-unstyled mb-0">
+            {% for box in stock_locations %}
+              <li class="text-break"><a href="{{ box.get_absolute_url }}">{{ box.code }}</a> — {{ box.location.full_name }}: <strong>{{ box.quantity }}</strong> шт.</li>
+            {% endfor %}
           </ul>
         {% else %}
-          <p class="text-body-secondary mb-0">Мест хранения нет.</p>
+          <p class="text-body-secondary mb-0">На складе нет.</p>
         {% endif %}
       </div>
     </div>

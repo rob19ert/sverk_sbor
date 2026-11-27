@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static crispy_forms_tags %}
+{% block title %}Приход{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h3 mb-1">Приход в новую коробку</h1>
+    <p class="small text-body-secondary mb-3">Чтобы пополнить пустую коробку, откройте её страницу и нажмите «Пополнить» — QR-код останется прежним.</p>
+    <form method="post" class="card card-body shadow-sm" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+
+      {# Позиция: поиск по наименованию, выбранная позиция пишется в скрытое поле. #}
+      <div class="mb-3">
+        <label class="form-label" for="pick-q">Позиция <span class="text-danger">*</span></label>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span id="pick-name" class="fw-semibold text-break" data-empty="не выбрана">{{ form.item_label|default:"не выбрана" }}</span>
+        </div>
+        {{ form.item }}
+        <input type="search" id="pick-q" name="pick_q" class="form-control" autocomplete="off" data-pick-search
+               placeholder="Начните вводить наименование…"
+               hx-get="{% url 'stock_item_pick' %}" hx-target="#pick-results"
+               hx-trigger="input changed delay:300ms, search">
+        <div id="pick-results" class="list-group mt-1"></div>
+        <div class="form-text">Компоненты и платы. Позицию, снятую с производства, тоже можно положить.</div>
+        {% for error in form.item.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+
+      {{ form.location|as_crispy_field }}
+      {{ form.quantity|as_crispy_field }}
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Оформить приход</button>
+        <a href="{% url 'warehouse' %}" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/stock.js' %}"></script>{% endblock %}

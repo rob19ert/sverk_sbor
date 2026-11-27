@@ -17,6 +17,7 @@ urlpatterns = [
     path("projects/<int:pk>/cancel/", views.project_cancel, name="project_cancel"),
     path("projects/<int:pk>/verify/", views.project_verify, name="project_verify"),
     path("projects/<int:pk>/return/", views.project_return, name="project_return"),
+    path("projects/<int:pk>/handover/<int:user>/", views.project_handover, name="project_handover"),
     path("projects/stage/<int:pk>/", views.stage_detail, name="stage_detail"),
     path("projects/stage/<int:pk>/status/", views.stage_status, name="stage_status"),
     path("projects/templates/", views.templates_list, name="templates_list"),

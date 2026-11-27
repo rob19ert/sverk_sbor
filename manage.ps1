@@ -15,8 +15,9 @@ switch ($Command) {
     "check-deploy" {
         # Проверка безопасности с настройками сервера (prod). Для проверки
         # создаётся временный случайный ключ; он нигде не сохраняется.
+        # Адрес портала — условный: настоящий будет задан в .env на сервере.
         $key = (docker compose exec -T web python -c "import secrets; print(secrets.token_urlsafe(50))").Trim()
-        docker compose exec -e DJANGO_SETTINGS_MODULE=config.settings.prod -e "DJANGO_SECRET_KEY=$key" web python manage.py check --deploy
+        docker compose exec -e DJANGO_SETTINGS_MODULE=config.settings.prod -e "DJANGO_SECRET_KEY=$key" -e "PORTAL_URL=https://portal.example.local" web python manage.py check --deploy
     }
     default {
         Write-Host "Команды: up, down, logs, migrate, makemigrations, createsuperuser, shell, test, check, check-deploy"

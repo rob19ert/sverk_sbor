@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Задачи{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Задачи</h1>
+  {% if can_create %}<a class="btn btn-primary" href="{% url 'task_create' %}">+ Задача</a>{% endif %}
+</div>
+
+{# Переключатель «Мои / Все» — сохраняет остальные фильтры. #}
+<div class="btn-group mb-3" role="group" aria-label="Чьи задачи показывать">
+  <a class="btn btn-sm {% if scope == 'mine' %}btn-dark{% else %}btn-outline-dark{% endif %}"
+     href="{% url 'tasks' %}?scope=mine{% if filter_query %}&{{ filter_query }}{% endif %}"
+     {% if scope == 'mine' %}aria-current="true"{% endif %}>Мои</a>
+  <a class="btn btn-sm {% if scope == 'all' %}btn-dark{% else %}btn-outline-dark{% endif %}"
+     href="{% url 'tasks' %}?scope=all{% if filter_query %}&{{ filter_query }}{% endif %}"
+     {% if scope == 'all' %}aria-current="true"{% endif %}>Все</a>
+</div>
+
+<form method="get" action="{% url 'tasks' %}" class="card card-body shadow-sm mb-3 py-2">
+  <input type="hidden" name="scope" value="{{ scope }}">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="form-label small mb-0" for="{{ form.status.id_for_label }}">Статус</label>
+      <select name="status" id="{{ form.status.id_for_label }}" class="form-select form-select-sm">
+        {% for value, label in form.fields.status.choices %}
+          <option value="{{ value }}"{% if form.status.value|default:'' == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="form-label small mb-0" for="{{ form.project.id_for_label }}">Проект</label>
+      <select name="project" id="{{ form.project.id_for_label }}" class="form-select form-select-sm">
+        {% for value, label in form.fields.project.choices %}
+          <option value="{{ value }}"{% if form.project.value|default:'' == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="form-label small mb-0" for="{{ form.assignee.id_for_label }}">Исполнитель</label>
+      <select name="assignee" id="{{ form.assignee.id_for_label }}" class="form-select form-select-sm">
+        {% for value, label in form.fields.assignee.choices %}
+          <option value="{{ value }}"{% if form.assignee.value|default:'' == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="form-check mb-1">
+        <input class="form-check-input" type="checkbox" name="overdue" value="on" id="id_overdue"{% if form.overdue.value %} checked{% endif %}>
+        <label class="form-check-label small" for="id_overdue">Только просроченные</label>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Показать</button>
+        {% if has_filters %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'tasks' %}?scope={{ scope }}">Сбросить</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</form>
+
+<p class="small text-body-secondary mb-2">
+  {% if status_label %}Показаны задачи со статусом «{{ status_label }}».{% else %}Показаны открытые задачи; готовые и отменённые — выберите их в фильтре «Статус».{% endif %}
+  Сначала просроченные, затем по сроку.
+</p>
+
+<div class="list-group shadow-sm">
+  {% for task in tasks %}
+    {% include "tasks/_task_item.html" with show_project=True %}
+  {% empty %}
+    <div class="list-group-item text-body-secondary">Задач нет.</div>
+  {% endfor %}
+</div>
+
+{% if page.has_other_pages %}
+  <nav class="d-flex flex-wrap justify-content-center align-items-center gap-2 mt-3" aria-label="Страницы">
+    {% if page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?scope={{ scope }}&{{ filter_query }}&page={{ page.previous_page_number }}">← Назад</a>{% endif %}
+    <span class="small">Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?scope={{ scope }}&{{ filter_query }}&page={{ page.next_page_number }}">Дальше →</a>{% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

@@ -3,8 +3,8 @@ from django.urls import NoReverseMatch, reverse
 
 from .permissions import is_admin
 
+# «Главная» в меню не показываем: адрес / открывает «Задачи» (до шага 10).
 MENU_ITEMS = [
-    ("home", "Главная"),
     ("tasks", "Задачи"),
     ("projects", "Проекты"),
     ("catalog", "Каталог"),
@@ -31,6 +31,8 @@ def _active(request, items):
     """Какой пункт меню подсветить: тот, с чьего адреса начинается текущая страница
     (например, «Каталог» — и на /catalog/, и на /catalog/item/5/)."""
     path = getattr(request, "path", "")
+    if path == "/":
+        return "tasks"  # стартовая страница — это список задач
     best, best_len = None, 0
     for name, _title in items:
         try:

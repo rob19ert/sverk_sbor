@@ -35,17 +35,25 @@ class TransitionError(Exception):
     """Переход невозможен по правилам (текст — для показа пользователю)."""
 
 
-# --- Заглушки до шага 6 (задачи) ---------------------------------------------
+# --- Связь с задачами ---------------------------------------------------------
 
 
 def has_tasks_in_project(user, project):
-    """Есть ли у пользователя задачи в проекте. Задач пока нет — всегда False."""
-    return False
+    """Есть ли у пользователя в проекте задачи (кроме отменённых)."""
+    from apps.tasks.models import Task
+
+    if not user.is_authenticated or not user.is_active:
+        return False
+    return (
+        Task.objects.filter(project=project, assignees=user).exclude(status=Task.Status.CANCELLED).exists()
+    )
 
 
 def open_tasks_for_stage(stage):
-    """Незакрытые задачи этапа. Задач пока нет — пустой список."""
-    return []
+    """Незакрытые задачи этапа."""
+    from apps.tasks.models import Task
+
+    return list(Task.objects.filter(stage=stage).open())
 
 
 # --- Создание ----------------------------------------------------------------
@@ -216,3 +224,23 @@ def change_stage_status(user, stage, new_status):
             stage.status = new_status
             stage.save()
     return stage
+
+
+# --- Передача проекта при блокировке сотрудника ---------------------------------
+
+
+@transaction.atomic
+def transfer_project_manager(user, project, to):
+    """Сменить ответственного руководителя проекта (со страницы блокировки)."""
+    from .forms import manager_choices
+
+    if not is_admin(user):
+        raise PermissionDenied
+    project = Project.objects.select_for_update().get(pk=project.pk)
+    if project.is_closed:
+        raise TransitionError("Проект уже закрыт.")
+    if to.pk == project.manager_id or not manager_choices().filter(pk=to.pk).exists():
+        raise TransitionError("Выберите другого активного руководителя.")
+    project.manager = to
+    project.save()
+    return project

@@ -16,6 +16,10 @@ if SECRET_KEY.startswith("change-me") or len(SECRET_KEY) < 50:  # noqa: F405
 if not ALLOWED_HOSTS:  # noqa: F405
     raise ImproperlyConfigured("Укажите адрес сервера в DJANGO_ALLOWED_HOSTS в .env.")
 
+# Ссылка в QR-коде коробки должна вести на настоящий адрес сервера.
+if not PORTAL_URL.startswith("https://") or "localhost" in PORTAL_URL:  # noqa: F405
+    raise ImproperlyConfigured("Укажите адрес портала в PORTAL_URL в .env, например https://portal.company.local")
+
 # Сайт работает за Caddy, который принимает HTTPS и передаёт запрос дальше.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True

@@ -145,6 +145,8 @@ def item_detail(request, pk):
             "replaces": item.replaces.filter(is_archived=False),
             "history": history,
             "can_edit": is_manager(request.user),
+            "can_receive": is_manager(request.user) and not item.is_archived
+            and item.section in (Section.COMPONENTS, Section.BOARDS),
         },
     )
 

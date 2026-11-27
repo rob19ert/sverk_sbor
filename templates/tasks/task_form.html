@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h3 mb-3 text-break">{{ title }}</h1>
+    <form method="post" class="card card-body shadow-sm" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+      {{ form.title|as_crispy_field }}
+      {{ form.description|as_crispy_field }}
+      {{ form.project|as_crispy_field }}
+      {{ form.stage|as_crispy_field }}
+      <div id="manager-field">{{ form.manager|as_crispy_field }}</div>
+
+      {# Исполнители — галочками, крупные строки, удобно нажимать пальцем. #}
+      <fieldset class="mb-3">
+        <legend class="form-label fs-6 mb-1">Исполнители <span class="text-danger">*</span></legend>
+        <div class="border rounded bg-body overflow-auto{% if form.assignees.errors %} border-danger{% endif %}" style="max-height: 16rem">
+          {% for cb in form.assignees %}
+            <label class="d-flex align-items-center gap-2 px-3 py-2 m-0{% if not forloop.first %} border-top{% endif %}" for="{{ cb.id_for_label }}">
+              {{ cb.tag }}<span class="text-break">{{ cb.choice_label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for error in form.assignees.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </fieldset>
+
+      {{ form.deadline|as_crispy_field }}
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">{% if task %}Сохранить{% else %}Создать задачу{% endif %}</button>
+        <a href="{% if task %}{% url 'task_detail' task.pk %}{% elif project %}{% url 'project_detail' project.pk %}{% else %}{% url 'tasks' %}{% endif %}" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  // Поле «Ответственный руководитель» нужно только задаче без проекта.
+  (function () {
+    var project = document.getElementById("id_project");
+    var manager = document.getElementById("manager-field");
+    function toggle() { manager.hidden = !!project.value; }
+    project.addEventListener("change", toggle);
+    toggle();
+  })();
+</script>
+{% endblock %}

@@ -15,6 +15,9 @@ SECRET_KEY = env("DJANGO_SECRET_KEY")
 DEBUG = env.bool("DJANGO_DEBUG", default=False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
+# Адрес портала, по которому его открывают с телефонов. Из него строится ссылка
+# в QR-коде коробки: <PORTAL_URL>/b/<код>.
+PORTAL_URL = env("PORTAL_URL", default="http://localhost:8000").rstrip("/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -34,7 +37,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.projects",
     "apps.tasks",
-    "apps.warehouse",
+    "apps.stock",
     "apps.knowledge",
 ]
 

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h4 mb-1">{{ title }}</h1>
+    <p class="text-break mb-3">
+      <span class="font-monospace fw-semibold">{{ box.code }}</span> — {{ box.item.name }}<br>
+      <span class="small text-body-secondary">{{ box.location.full_name }} · сейчас {{ box.quantity }} шт.</span>
+    </p>
+    <form method="post" class="card card-body shadow-sm">
+      {% csrf_token %}
+      {{ form|crispy }}
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="{{ box.get_absolute_url }}" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

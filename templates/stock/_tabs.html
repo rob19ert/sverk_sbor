@@ -1,0 +1,9 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Склад</h1>
+  {% if can_edit %}<a class="btn btn-primary" href="{% url 'stock_receive' %}">+ Приход</a>{% endif %}
+</div>
+<ul class="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden mb-3">
+  <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'boxes' %} active{% endif %}" href="{% url 'warehouse' %}">Коробки</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'journal' %} active{% endif %}" href="{% url 'stock_journal' %}">Журнал операций</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'locations' %} active{% endif %}" href="{% url 'stock_locations' %}">Места хранения</a></li>
+</ul>

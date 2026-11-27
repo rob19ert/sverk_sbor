@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404
 
 from apps.catalog.models import Item
 from apps.core.permissions import is_manager
+from apps.stock.queries import stock_subquery
 
 from .models import BOM_SECTIONS, BomFolder, BomLine, Project, ProductTemplate
 
@@ -62,6 +63,8 @@ class BomOwner:
         return (
             BomLine.objects.filter(**self.owner_kwargs)
             .select_related("item", "item__replacement", "folder")
+            # Остаток на складе — подзапросом, без отдельного запроса на каждую строку.
+            .annotate(item_stock=stock_subquery("item_id"))
             .order_by("item__name")
         )
 
@@ -77,7 +80,7 @@ class BomOwner:
         """Папки со строками + «Без папки». У строки — остаток на складе и флаг нехватки."""
         lines = list(self.lines())
         for line in lines:
-            line.stock = line.item.stock_total()
+            line.stock = line.item_stock  # посчитано одним запросом в lines()
             line.is_short = line.stock < line.quantity
         groups = []
         for folder in self.folders():

@@ -10,6 +10,8 @@ urlpatterns = [
     path("", include("apps.accounts.urls")),
     path("", include("apps.catalog.urls")),
     path("", include("apps.projects.urls")),
+    path("", include("apps.tasks.urls")),
+    path("", include("apps.stock.urls")),
     path("", include("apps.core.urls")),
     # Загруженные файлы (фото каталога): без входа не открыть.
     re_path(r"^media/(?P<path>.*)$", media, name="media"),

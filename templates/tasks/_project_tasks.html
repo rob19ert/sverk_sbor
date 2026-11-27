@@ -1,0 +1,14 @@
+<section id="tasks" class="mt-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="h5 mb-0">Задачи{% if total %} ({{ total }}){% endif %}</h2>
+    {% if can_add %}<a class="btn btn-sm btn-primary" href="{% url 'task_create' %}?project={{ project.pk }}">+ Задача по этому проекту</a>{% endif %}
+  </div>
+  {% for group in groups %}
+    <h3 class="h6 mt-3 mb-1 text-break">{{ group.title }}</h3>
+    <div class="list-group">
+      {% for task in group.tasks %}{% include "tasks/_task_item.html" with show_project=False %}{% endfor %}
+    </div>
+  {% empty %}
+    <p class="text-body-secondary mb-0">Задач по проекту пока нет.</p>
+  {% endfor %}
+</section>

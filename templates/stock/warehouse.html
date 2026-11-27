@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Склад{% endblock %}
+{% block content %}
+{% include "stock/_tabs.html" %}
+
+<form method="get" action="{% url 'warehouse' %}" class="card card-body shadow-sm mb-3 py-2">
+  <label for="box-q" class="form-label small mb-1">Найти коробку: название позиции, код коробки или место</label>
+  <div class="d-flex flex-wrap gap-2">
+    <input type="search" name="q" id="box-q" value="{{ query }}" class="form-control flex-grow-1 w-auto" style="min-width: 12rem"
+           placeholder="Например: резистор, K7QM2ZTA, Стеллаж 3">
+    <button type="submit" class="btn btn-outline-primary">Найти</button>
+  </div>
+  <div class="d-flex flex-wrap column-gap-3 mt-2">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="empty" id="f-empty" value="on" data-autosubmit{% if only_empty %} checked{% endif %}>
+      <label class="form-check-label small" for="f-empty">Только пустые</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="archived" id="f-archived" value="on" data-autosubmit{% if archived %} checked{% endif %}>
+      <label class="form-check-label small" for="f-archived">Архив коробок</label>
+    </div>
+  </div>
+</form>
+
+{# Галочки — для печати нескольких этикеток сразу. #}
+<form method="get" action="{% url 'stock_labels' %}" target="_blank" id="labels-form">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <div class="form-check m-0">
+      <input class="form-check-input" type="checkbox" id="check-all" data-check-all="box">
+      <label class="form-check-label small" for="check-all">Отметить все на странице</label>
+    </div>
+    <button type="submit" class="btn btn-sm btn-outline-dark">Печать выбранных этикеток</button>
+  </div>
+  <div class="list-group shadow-sm">
+    {% for box in boxes %}
+      <div class="list-group-item d-flex gap-2 align-items-start py-2">
+        <input class="form-check-input mt-1 flex-shrink-0" type="checkbox" name="box" value="{{ box.code }}" id="b-{{ box.code }}"
+               aria-label="Выбрать коробку {{ box.code }} для печати">
+        <a href="{{ box.get_absolute_url }}" class="flex-grow-1 text-decoration-none text-body" style="min-width: 0">
+          <div class="d-flex flex-wrap justify-content-between gap-1">
+            <span class="fw-semibold text-break">{{ box.item.name }}</span>
+            <span class="{% if box.quantity == 0 %}text-body-secondary{% else %}fw-semibold{% endif %}">{% if box.quantity == 0 %}пусто{% else %}{{ box.quantity }} шт.{% endif %}</span>
+          </div>
+          <div class="small text-body-secondary text-break">
+            <span class="font-monospace">{{ box.code }}</span> · {{ box.location.full_name }}
+            {% if box.item.is_discontinued %}<span class="badge text-bg-warning">снят с производства</span>{% endif %}
+          </div>
+        </a>
+      </div>
+    {% empty %}
+      <div class="list-group-item text-body-secondary">{% if query or only_empty or archived %}Ничего не найдено.{% else %}Коробок пока нет.{% endif %}</div>
+    {% endfor %}
+  </div>
+</form>
+{% include "stock/_pager.html" %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/stock.js' %}"></script>{% endblock %}

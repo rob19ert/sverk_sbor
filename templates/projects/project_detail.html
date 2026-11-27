@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load people project_tags comments %}
+{% load people project_tags comments task_tags %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
 {% include "projects/_project_header.html" %}
@@ -80,6 +80,8 @@
     </ol>
   </div>
 </div>
+
+{% project_tasks project %}
 
 {% comments_block project %}
 {% endblock %}

@@ -202,15 +202,26 @@ class Item(BaseModel):
     def get_absolute_url(self):
         return reverse("item_detail", args=[self.pk])
 
-    # --- Склад (заглушки до шага 7) ----------------------------------------
+    # --- Склад ---------------------------------------------------------------
 
     def stock_total(self):
-        """Сколько всего на складе. Склад появится на шаге 7, пока всегда 0."""
-        return 0
+        """Сколько всего на складе (по неархивным коробкам).
+
+        В списках используйте apps.stock.queries.with_stock(qs) — тогда сумма уже
+        посчитана одним запросом (поле stock_sum) и отдельного запроса не будет.
+        """
+        cached = self.__dict__.get("stock_sum")
+        if cached is not None:
+            return cached
+        from apps.stock.queries import item_stock_total
+
+        return item_stock_total(self)
 
     def stock_locations(self):
-        """Где лежит: список мест хранения с количеством. Пока пустой."""
-        return []
+        """Где лежит: непустые коробки с местами хранения."""
+        from apps.stock.queries import item_boxes
+
+        return item_boxes(self)
 
     # --- Проверки -----------------------------------------------------------
 

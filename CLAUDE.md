@@ -98,9 +98,33 @@
    При создании проекта BOM копируется в той же транзакции (bulk_create, без записей в историю);
    снятые позиции копируются с подсветкой и предупреждением (решение 16.11.2026).
    «На складе» — item.stock_total() (заглушка до склада).
-6. Этап 5 — задачи 
+6. Этап 5 — задачи: сделано (27.11.2026, инструкция «шаг 6»), всего 212 тестов OK, миграция tasks.0001 применена.
+   Приложение apps/tasks. Task: проект и этап необязательны (этап только вместе с проектом — CheckConstraint),
+   manager заполняется только у задачи без проекта, responsible_manager — свойство; дедлайн обязателен.
+   Переходы — таблицы ASSIGNEE_TRANSITIONS / MANAGER_TRANSITIONS в apps/tasks/services.py;
+   сборщик не двигает задачу из «На проверке»; «Вернуть в работу» — с комментарием (метка «Возврат в работу»).
+   Стартовая страница / = список задач (core.views.home), пункт «Главная» убран из меню до шага 10.
+   Отмена проекта отменяет открытые задачи (обработчик project_cancelled).
+   Заглушки has_tasks_in_project / open_tasks_for_stage заменены настоящими.
+   Хвосты: TailItem/TailAction в apps/core/offboarding.py — кнопки «Убрать из исполнителей» и «Передать…»
+   прямо на странице блокировки (задачи и проекты). Сигналы task_assigned, task_sent_to_review,
+   task_returned, task_commented — apps/tasks/signals.py; общий сигнал comment_added — apps/core/signals.py.
+   Блок задач на странице проекта — тег {% project_tasks project %} (apps/tasks/templatetags/task_tags.py).
+   Вид на телефоне 360 px руками ещё не проверялся.
 7. Первое развёртывание — выполнить этап 10 в упрощённом виде и дать отделу попробовать
-8. Этап 6 — склад 
+8. Этап 6 — склад. Часть 1 сделана (27.11.2026, инструкция «шаг 7»), всего 254 теста OK, миграция stock.0001 применена.
+   Приложение apps/stock (пустое apps/warehouse удалено; адрес /warehouse/ и имя url «warehouse» сохранены).
+   StorageLocation: стеллаж → полка → ячейка (parent + level, CheckConstraint), коробка — на любом уровне.
+   Box.code — 8 символов без 0/O/1/I/L, адрес коробки /b/<код> (без слэша), QR = PORTAL_URL + адрес.
+   PORTAL_URL — в .env (в prod обязателен https). QR — библиотека segno (SVG на сервере), тег {% box_qr box %}.
+   StockOperation — журнал, источник правды: save() повторно и delete() запрещены; box.quantity меняется
+   только в apps/stock/services.py (блокировка: сначала Item, потом Box). manage.py check_stock — сверка.
+   Пополнение — только пустой коробки и той же позицией; приход — только компоненты и платы.
+   stock_low (apps/stock/signals.py) — при пересечении min_stock сверху вниз; min_stock = 0 — без сигнала.
+   Item.stock_total()/stock_locations() — настоящие; в списках with_stock()/stock_subquery() (BOM — без N+1).
+   Этикетка 40×60 — templates/stock/labels.html, переменные CSS в :root, @page правится там же.
+   Поле StockOperation.confirmation и task — заготовки для шага 8 (списание/возврат сборщиком).
+   Печать этикеток на настоящем принтере и вид на телефоне 360 px руками ещё не проверялись.
 9. Этап 7 — база знаний 
 10. Этап 8 — главная, поиск, уведомления 
 11. Этап 9 — безопасность и тесты 

@@ -31,7 +31,7 @@ class AccessTests(TestCase):
     def test_stub_text(self):
         user = get_user_model().objects.create_user("tester", password="pass-12345")
         self.client.force_login(user)
-        response = self.client.get(reverse("warehouse"))
+        response = self.client.get(reverse("knowledge"))
         self.assertContains(response, "Раздел в разработке")
 
 

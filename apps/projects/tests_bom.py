@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.accounts.models import User
 from apps.catalog.models import Item, Section
 from apps.core.permissions import ADMIN, ASSEMBLER, MANAGER
+from apps.stock import services as stock_services
 
 from . import bom, services
 from .bom import BomOwner
@@ -288,8 +289,10 @@ class ItemRuleTests(BomTestCase):
         self.client.force_login(self.manager)
         url = reverse("bom_page", kwargs={"kind": "template", "owner": self.template.pk})
         self.assertContains(self.client.get(url), "text-danger fw-semibold")
-        with mock.patch.object(Item, "stock_total", return_value=100):
-            self.assertNotContains(self.client.get(url), "text-danger fw-semibold")
+        # Настоящий приход на склад: 100 шт. — больше, чем нужно по BOM.
+        rack = stock_services.create_location(self.manager, "Стеллаж 1")
+        stock_services.receive_new_box(self.manager, self.resistor, rack, 100)
+        self.assertNotContains(self.client.get(url), "text-danger fw-semibold")
 
 
 class FolderTests(BomTestCase):

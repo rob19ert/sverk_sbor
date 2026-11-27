@@ -1,0 +1,17 @@
+{% load people stock_tags %}
+{# Одна строка журнала. show_box — показывать ли коробку (в истории самой коробки не нужно). #}
+<li class="list-group-item py-2">
+  <div class="d-flex flex-wrap justify-content-between gap-1">
+    <span class="d-flex flex-wrap align-items-center gap-2">
+      <span class="badge {{ op.kind|op_badge }}">{{ op.get_kind_display }}</span>
+      {% if op.kind != "move" %}<strong>{{ op.signed_change }}</strong> <span class="small text-body-secondary">→ остаток {{ op.quantity_after }}</span>{% endif %}
+    </span>
+    <span class="small text-body-secondary">{{ op.created_at|date:"SHORT_DATE_FORMAT" }} · {{ op.created_by|person }}</span>
+  </div>
+  {% if show_box %}
+    <div class="small text-break"><a href="{{ op.box.get_absolute_url }}">{{ op.box.code }}</a> — {{ op.box.item.name }}</div>
+  {% endif %}
+  {% if op.kind == "move" %}<div class="small text-break">{{ op.from_location.full_name }} → {{ op.to_location.full_name }}</div>{% endif %}
+  {% if op.task %}<div class="small text-break">Задача: <a href="{{ op.task.get_absolute_url }}">{{ op.task.title }}</a>{% if op.confirmation %} · {{ op.get_confirmation_display }}{% endif %}</div>{% endif %}
+  {% if op.reason %}<div class="small text-break text-body-secondary">Причина: {{ op.reason }}</div>{% endif %}
+</li>
