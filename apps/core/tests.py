@@ -28,11 +28,13 @@ class AccessTests(TestCase):
                 response = self.client.get(reverse(name))
                 self.assertEqual(response.status_code, 200)
 
-    def test_stub_text(self):
+    def test_no_stub_sections_left(self):
+        """С шага 9 (база знаний) у всех разделов меню настоящие страницы, заглушек нет."""
         user = get_user_model().objects.create_user("tester", password="pass-12345")
         self.client.force_login(user)
-        response = self.client.get(reverse("knowledge"))
-        self.assertContains(response, "Раздел в разработке")
+        for name in SECTIONS:
+            with self.subTest(section=name):
+                self.assertNotContains(self.client.get(reverse(name), follow=True), "Раздел в разработке")
 
 
 class ProjectSetupTests(TestCase):

@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     "apps.projects",
     "apps.tasks",
     "apps.stock",
-    "apps.knowledge",
+    "apps.kb",
 ]
 
 MIDDLEWARE = [
@@ -118,6 +118,13 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Файлы базы знаний — отдельно от /media/: открываются только через страницу записи,
+# которая проверяет вход и права (запись в архиве — только руководителю).
+KB_FILES_ROOT = env.path("KB_FILES_ROOT", default=BASE_DIR / "private" / "kb")
+# На сервере файл с диска отдаёт Caddy: Django проверяет права и отвечает заголовком
+# X-Accel-Redirect: <префикс><путь файла>. Пусто — файл отдаёт сам Django (разработка).
+KB_ACCEL_REDIRECT_PREFIX = env("KB_ACCEL_REDIRECT_PREFIX", default="")
 
 # Формы в стиле Bootstrap 5.
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"

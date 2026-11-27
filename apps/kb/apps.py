@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class KnowledgeConfig(AppConfig):
-    name = "apps.knowledge"
+class KbConfig(AppConfig):
+    name = "apps.kb"
     verbose_name = "База знаний"

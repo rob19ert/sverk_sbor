@@ -25,19 +25,21 @@ ERROR_FORMAT = "Можно загрузить только фото в форм�
 ERROR_SIZE = "Файл больше 5 МБ. Уменьшите фото и попробуйте снова."
 
 
-def _to_jpeg(img):
+def _to_jpeg(img, quality=85):
     buffer = io.BytesIO()
-    img.save(buffer, format="JPEG", quality=85, optimize=True)
+    img.save(buffer, format="JPEG", quality=quality, optimize=True)
     return ContentFile(buffer.getvalue())
 
 
-def process_photo(uploaded):
+def process_photo(uploaded, max_bytes=MAX_UPLOAD_BYTES, full_size=FULL_SIZE, quality=85):
     """Проверяет файл и возвращает (фото, миниатюра) как готовые JPEG-файлы.
 
     При неподходящем файле выбрасывает ValidationError с понятным текстом.
+    Параметры меняет база знаний (10 МБ, до 4000 px — чтобы читались мелкие надписи).
     """
-    if uploaded.size > MAX_UPLOAD_BYTES:
-        raise ValidationError(ERROR_SIZE)
+    if uploaded.size > max_bytes:
+        mb = max_bytes // (1024 * 1024)
+        raise ValidationError(ERROR_SIZE if max_bytes == MAX_UPLOAD_BYTES else f"Файл больше {mb} МБ.")
     uploaded.seek(0)
     try:
         with warnings.catch_warnings():
@@ -66,7 +68,7 @@ def process_photo(uploaded):
         img = img.convert("RGB")
 
     full = img.copy()
-    full.thumbnail((FULL_SIZE, FULL_SIZE), Image.Resampling.LANCZOS)
+    full.thumbnail((full_size, full_size), Image.Resampling.LANCZOS)
     thumb = img.copy()
     thumb.thumbnail((THUMB_SIZE, THUMB_SIZE), Image.Resampling.LANCZOS)
-    return _to_jpeg(full), _to_jpeg(thumb)
+    return _to_jpeg(full, quality), _to_jpeg(thumb)

@@ -27,6 +27,7 @@ venv/
 
 # Django
 /media/
+/private/
 /staticfiles/
 *.log
 

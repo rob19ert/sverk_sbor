@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static crispy_forms_tags %}
+{% block title %}{% if entry %}Изменить запись{% else %}Новая запись{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h4 mb-3">{% if entry %}Изменить запись{% else %}Новая запись{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data" class="card card-body shadow-sm" data-kb-form novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+
+      <fieldset class="mb-3">
+        <legend class="form-label fw-semibold fs-6">Тип записи</legend>
+        <div class="btn-group w-100" role="group">
+          {% for radio in form.kind %}
+            <input type="radio" class="btn-check" name="{{ radio.data.name }}" id="{{ radio.id_for_label }}" value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %} data-kind-radio>
+            <label class="btn btn-outline-primary" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+          {% endfor %}
+        </div>
+        {% for error in form.kind.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </fieldset>
+
+      {{ form.title|as_crispy_field }}
+
+      <div data-kind-only="link">
+        {{ form.url|as_crispy_field }}
+      </div>
+
+      <div data-kind-only="image file">
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.upload.id_for_label }}">
+            <span data-kind-only="image">Изображение (JPG, PNG или WEBP, до 10 МБ)</span>
+            <span data-kind-only="file">Файл PDF (до 10 МБ)</span>
+          </label>
+          <input type="file" name="{{ form.upload.html_name }}" id="{{ form.upload.id_for_label }}"
+                 class="form-control{% if form.upload.errors %} is-invalid{% endif %}" data-upload
+                 data-accept-image="image/jpeg,image/png,image/webp" data-accept-file="application/pdf,.pdf">
+          {% if entry and entry.file %}
+            <div class="form-text">Сейчас: {{ entry.original_name }}. Выберите новый файл, только если хотите заменить.</div>
+          {% endif %}
+          {% for error in form.upload.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+
+      {{ form.description|as_crispy_field }}
+
+      <div class="mb-3 position-relative">
+        <label class="form-label" for="{{ form.tags_text.id_for_label }}">{{ form.tags_text.label }}</label>
+        <input type="text" name="{{ form.tags_text.html_name }}" id="{{ form.tags_text.id_for_label }}" value="{{ form.tags_text.value|default:'' }}"
+               class="form-control{% if form.tags_text.errors %} is-invalid{% endif %}" autocomplete="off" maxlength="1000" data-tag-input
+               placeholder="Например: Прошивка, Распиновки">
+        <div class="d-flex flex-wrap gap-1 mt-1" data-tag-suggest aria-live="polite"></div>
+        <div class="form-text">{{ form.tags_text.help_text }}</div>
+        {% for error in form.tags_text.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+      {{ tag_names|json_script:"kb-tag-names" }}
+
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="{% if entry %}{{ entry.get_absolute_url }}{% else %}{% url 'knowledge' %}{% endif %}" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kb.js' %}"></script>{% endblock %}
