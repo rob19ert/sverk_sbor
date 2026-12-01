@@ -130,10 +130,40 @@ class StyleguideTests(TestCase):
 
 
 class LegacyPagesTests(TestCase):
-    """Пока страница не переведена на новый дизайн, она открывается в старом каркасе (Bootstrap)."""
+    """Переход на новый дизайн идёт по разделам: переведённые страницы — в новом каркасе (Tailwind),
+    остальные пока в старом (Bootstrap)."""
 
-    def test_old_pages_still_use_bootstrap_frame(self):
+    def setUp(self):
         user = get_user_model().objects.create_user("tester", password="pass-12345")
         self.client.force_login(user)
-        response = self.client.get(reverse("tasks"))
+
+    def test_not_yet_converted_pages_use_bootstrap_frame(self):
+        response = self.client.get(reverse("projects"))
         self.assertContains(response, "bootstrap.min.css")
+
+    def test_converted_sections_use_new_frame(self):
+        for name in ["tasks", "catalog", "warehouse", "scan"]:
+            with self.subTest(section=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, "css/app.css")
+                self.assertNotContains(response, "bootstrap.min.css")
+
+    def test_comments_template_follows_page_design(self):
+        from apps.projects.models import Project
+        from apps.tasks.models import Task
+
+        from .comments import comments_template
+
+        self.assertEqual(comments_template(Task()), "core/_comments.html")
+        self.assertEqual(comments_template(Project()), "core/_comments_legacy.html")
+
+
+class RuPluralTests(TestCase):
+    def test_forms(self):
+        from .templatetags.ui import ru_plural
+
+        cases = {1: "задача", 2: "задачи", 4: "задачи", 5: "задач", 11: "задач", 12: "задач",
+                 14: "задач", 21: "задача", 22: "задачи", 25: "задач", 101: "задача", 111: "задач"}
+        for n, expected in cases.items():
+            with self.subTest(n=n):
+                self.assertEqual(ru_plural(n, "задача,задачи,задач"), expected)

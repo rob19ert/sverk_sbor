@@ -527,6 +527,105 @@
     @apply font-mono text-[0.95em];
   }
 
+  /* Шапка страницы: заголовок слева, главное действие справа. */
+  .px-head {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+  .px-subtitle {
+    @apply mt-1 font-pixel text-[14px] text-ink-soft md:text-[16px];
+  }
+
+  /* Промежуток, через который видна сцена (как в макете на телефоне). */
+  .px-scene-gap {
+    height: 30vh;
+  }
+
+  /* Путь: «Компоненты › Резисторы › SMD». */
+  .px-crumbs {
+    @apply flex flex-wrap items-center gap-x-2 gap-y-1 font-pixel text-[12px] text-ink-soft;
+  }
+  .px-crumbs a {
+    @apply text-ink-soft;
+  }
+  .px-crumbs a:hover {
+    color: var(--t-accent);
+  }
+  .px-crumbs > * + *::before {
+    content: "›";
+    margin-right: 0.5rem;
+    color: var(--t-ink-soft);
+  }
+
+  /* Ссылка «← Назад». */
+  .px-back {
+    @apply inline-flex items-center gap-1 font-pixel text-[12px] text-ink-soft no-underline;
+    min-height: 32px;
+  }
+  .px-back:hover {
+    color: var(--t-accent);
+    text-decoration: none;
+  }
+
+  /* Сведения «подпись — значение». На телефоне подпись над значением. */
+  .px-dl {
+    @apply grid gap-x-6 gap-y-3 sm:grid-cols-[minmax(8rem,auto)_1fr];
+  }
+  .px-dl > dt {
+    @apply font-pixel text-[12px] tracking-wide text-ink-soft sm:pt-0.5;
+  }
+  .px-dl > dd {
+    @apply -mt-2 break-words sm:mt-0;
+  }
+
+  /* Количество с крупными кнопками −/+. */
+  .px-stepper {
+    @apply grid grid-cols-[auto_1fr_auto] items-stretch gap-2;
+  }
+  .px-stepper input {
+    @apply text-center font-sans text-[24px] font-semibold;
+    min-height: 56px;
+  }
+  .px-stepper .px-btn {
+    @apply text-[24px];
+    min-width: 64px;
+    min-height: 56px;
+  }
+
+  /* Блок, свёрнутый на телефоне (кнопка data-toggle раскрывает), на компьютере всегда открыт. */
+  @media (max-width: 767.98px) {
+    .px-collapse-md:not([data-open]) {
+      display: none;
+    }
+  }
+
+  /* Дерево категорий. */
+  .px-tree a {
+    @apply flex items-start gap-1.5 px-2 py-1.5 font-pixel text-[12px] break-words text-ink no-underline;
+  }
+  .px-tree a:hover {
+    text-decoration: none;
+    color: var(--t-accent);
+  }
+  .px-tree a[aria-current="page"] {
+    background: var(--t-btn2);
+    color: var(--t-btn2-ink);
+  }
+  .px-tree ul {
+    @apply pl-3;
+  }
+
+  /* Большое число (остаток в коробке). */
+  .px-big-number {
+    @apply font-pixel text-[44px] leading-none text-accent;
+  }
+
+  /* Заглушка «нет фото». */
+  .px-photo-empty {
+    @apply flex aspect-square items-center justify-center border font-pixel text-[12px] text-ink-soft;
+    border-color: var(--t-card-line);
+    background: var(--t-card);
+  }
+
   /* Меню на ноутбуке и телефоне. */
   .px-nav-link {
     @apply inline-flex items-center gap-1.5 font-pixel text-[13px] whitespace-nowrap no-underline;

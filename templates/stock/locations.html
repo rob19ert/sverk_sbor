@@ -1,31 +1,36 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load static %}
 {% block title %}Места хранения{% endblock %}
 {% block content %}
-{% include "stock/_tabs.html" %}
+<div class="xl:w-[76%]">
+  {% include "stock/_tabs.html" with subtitle="Места хранения" %}
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-  <form method="get" class="form-check m-0">
-    <input class="form-check-input" type="checkbox" name="archived" id="f-archived" value="on" data-autosubmit{% if show_archived %} checked{% endif %}>
-    <label class="form-check-label small" for="f-archived">Показывать архив</label>
-  </form>
+  <section class="px-window px-window-solid mt-4" aria-label="Места хранения">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <form method="get">
+        <label class="flex min-h-8 cursor-pointer items-center gap-2" for="f-archived">
+          <input type="checkbox" name="archived" id="f-archived" value="on" data-autosubmit{% if show_archived %} checked{% endif %}>
+          <span>Показывать архив</span>
+        </label>
+      </form>
+      {% if can_edit %}
+        <form method="post" action="{% url 'location_add' %}" class="flex flex-wrap gap-2">
+          {% csrf_token %}
+          <label class="sr-only" for="new-rack">Название стеллажа</label>
+          <input type="text" name="name" id="new-rack" class="w-44" maxlength="100" required placeholder="Стеллаж 4">
+          <button type="submit" class="px-btn px-btn-sm px-btn-primary">+ Стеллаж</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if tree %}
+      <ul class="mt-4 grid gap-2">
+        {% for node in tree %}{% include "stock/_location_node.html" %}{% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-4 text-ink-soft">Мест хранения пока нет.{% if can_edit %} Начните со стеллажа.{% endif %}</p>
+    {% endif %}
+  </section>
 </div>
-
-{% if can_edit %}
-  <form method="post" action="{% url 'location_add' %}" class="d-flex flex-wrap gap-2 mb-3">
-    {% csrf_token %}
-    <label class="visually-hidden" for="new-rack">Название стеллажа</label>
-    <input type="text" name="name" id="new-rack" class="form-control form-control-sm w-auto" maxlength="100" required placeholder="Стеллаж 4">
-    <button type="submit" class="btn btn-sm btn-primary">+ Стеллаж</button>
-  </form>
-{% endif %}
-
-{% if tree %}
-  <ul class="list-unstyled mb-0">
-    {% for node in tree %}{% include "stock/_location_node.html" %}{% endfor %}
-  </ul>
-{% else %}
-  <p class="text-body-secondary">Мест хранения пока нет.{% if can_edit %} Начните со стеллажа.{% endif %}</p>
-{% endif %}
 {% endblock %}
 {% block extra_js %}<script src="{% static 'js/stock.js' %}"></script>{% endblock %}

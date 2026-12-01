@@ -3,8 +3,7 @@
   "use strict";
 
   document.addEventListener("change", function (e) {
-    // Галочки фильтров сразу перезагружают страницу.
-    if (e.target.matches("[data-autosubmit]")) e.target.form.submit();
+    // Галочки фильтров сразу применяются — это делает js/ui.js (data-autosubmit).
     // «Отметить все» — для печати нескольких этикеток.
     if (e.target.matches("[data-check-all]")) {
       var name = e.target.dataset.checkAll;

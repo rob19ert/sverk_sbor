@@ -1,47 +1,47 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% block title %}Журнал склада{% endblock %}
 {% block content %}
-{% include "stock/_tabs.html" %}
+<div class="xl:w-[76%]">
+  {% include "stock/_tabs.html" with subtitle="Журнал операций" %}
 
-<form method="get" action="{% url 'stock_journal' %}" class="card card-body shadow-sm mb-3 py-2">
-  <div class="row g-2 align-items-end">
-    <div class="col-12 col-sm-6 col-lg-2">
-      <label class="form-label small mb-0" for="id_kind">Тип</label>
-      <select name="kind" id="id_kind" class="form-select form-select-sm">
-        {% for value, label in form.fields.kind.choices %}<option value="{{ value }}"{% if form.kind.value|default:"" == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-      </select>
-    </div>
-    <div class="col-12 col-sm-6 col-lg-3">
-      <label class="form-label small mb-0" for="id_item">Позиция</label>
-      <input type="search" name="item" id="id_item" value="{{ form.item.value|default:"" }}" class="form-control form-control-sm" placeholder="часть названия">
-    </div>
-    <div class="col-12 col-sm-6 col-lg-2">
-      <label class="form-label small mb-0" for="id_user">Кто</label>
-      <select name="user" id="id_user" class="form-select form-select-sm">
-        {% for value, label in form.fields.user.choices %}<option value="{{ value }}"{% if form.user.value|default:"" == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-      </select>
-    </div>
-    <div class="col-6 col-lg-2">
-      <label class="form-label small mb-0" for="id_date_from">С</label>
-      <input type="date" name="date_from" id="id_date_from" value="{{ form.date_from.value|default:"" }}" class="form-control form-control-sm">
-    </div>
-    <div class="col-6 col-lg-2">
-      <label class="form-label small mb-0" for="id_date_to">По</label>
-      <input type="date" name="date_to" id="id_date_to" value="{{ form.date_to.value|default:"" }}" class="form-control form-control-sm">
-    </div>
-    <div class="col-12 col-lg-1">
-      <button type="submit" class="btn btn-sm btn-outline-primary">Показать</button>
-    </div>
-  </div>
-  {% if form.errors %}<div class="text-danger small mt-1">Проверьте даты фильтра.</div>{% endif %}
-</form>
+  <section class="px-window px-window-solid mt-4" aria-label="Журнал операций">
+    <form method="get" action="{% url 'stock_journal' %}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr_1fr_1fr_auto] lg:items-end">
+      <div class="px-field">
+        <label for="id_kind">Тип</label>
+        <select name="kind" id="id_kind">
+          {% for value, label in form.fields.kind.choices %}<option value="{{ value }}"{% if form.kind.value|default:"" == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="px-field">
+        <label for="id_item">Позиция</label>
+        <input type="search" name="item" id="id_item" value="{{ form.item.value|default:"" }}" placeholder="часть названия">
+      </div>
+      <div class="px-field">
+        <label for="id_user">Кто</label>
+        <select name="user" id="id_user">
+          {% for value, label in form.fields.user.choices %}<option value="{{ value }}"{% if form.user.value|default:"" == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="px-field">
+        <label for="id_date_from">С</label>
+        <input type="date" name="date_from" id="id_date_from" value="{{ form.date_from.value|default:"" }}">
+      </div>
+      <div class="px-field">
+        <label for="id_date_to">По</label>
+        <input type="date" name="date_to" id="id_date_to" value="{{ form.date_to.value|default:"" }}">
+      </div>
+      <button type="submit" class="px-btn">Показать</button>
+    </form>
+    {% if form.errors %}<p class="px-error mt-2">Проверьте даты фильтра.</p>{% endif %}
 
-<ul class="list-group shadow-sm">
-  {% for op in operations %}
-    {% include "stock/_operation.html" with show_box=True %}
-  {% empty %}
-    <li class="list-group-item text-body-secondary">Операций нет.</li>
-  {% endfor %}
-</ul>
-{% include "stock/_pager.html" %}
+    <ul class="mt-5 grid gap-1">
+      {% for op in operations %}
+        {% include "stock/_operation.html" with show_box=True %}
+      {% empty %}
+        <li class="px-card text-ink-soft">Операций нет.</li>
+      {% endfor %}
+    </ul>
+    <div class="mt-4">{% include "ui/_pager.html" %}</div>
+  </section>
+</div>
 {% endblock %}

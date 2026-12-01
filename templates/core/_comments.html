@@ -1,50 +1,51 @@
 {% load people comments %}
-{# Блок комментариев. Обновляется целиком через HTMX после добавления, скрытия и т. п. #}
-<section id="comments" class="mt-3">
-  <h2 class="h5">Комментарии</h2>
-  <form method="post" action="{% url 'comment_add' target_label target.pk %}" class="mb-3"
+{# Блок комментариев (новый дизайн). Обновляется целиком через HTMX после добавления, скрытия и т. п. #}
+<section id="comments" class="px-window px-window-solid mt-6" aria-labelledby="comments-title">
+  <h2 id="comments-title">Комментарии</h2>
+
+  <form method="post" action="{% url 'comment_add' target_label target.pk %}" class="mt-4"
         hx-post="{% url 'comment_add' target_label target.pk %}" hx-target="#comments" hx-swap="outerHTML">
     <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-    <label for="comment-text" class="visually-hidden">Текст комментария</label>
-    <textarea name="text" id="comment-text" rows="2" class="form-control{% if comment_error %} is-invalid{% endif %}"
-              placeholder="Написать комментарий…" required></textarea>
-    {% if comment_error %}<div class="invalid-feedback">{{ comment_error }}</div>{% endif %}
-    <button type="submit" class="btn btn-primary btn-sm mt-2">Отправить</button>
+    <div class="px-field{% if comment_error %} px-field-invalid{% endif %}">
+      <label for="comment-text" class="sr-only">Текст комментария</label>
+      <textarea name="text" id="comment-text" rows="2" placeholder="Написать комментарий…" required></textarea>
+      {% if comment_error %}<p class="px-error">{{ comment_error }}</p>{% endif %}
+    </div>
+    <button type="submit" class="px-btn px-btn-sm px-btn-primary mt-3">Отправить</button>
   </form>
 
-  <ul class="list-group">
+  <ul class="mt-5 grid gap-2">
     {% for c in comments %}
-      <li class="list-group-item{% if c.is_hidden %} bg-body-secondary text-body-secondary{% endif %}">
-        <div class="d-flex flex-wrap justify-content-between gap-1 small text-body-secondary">
-          <span>
-            <strong class="text-body">{{ c.created_by|person }}</strong>
-            · {{ c.created_at|date:"SHORT_DATE_FORMAT" }}
-            {% if c.edited_at %}· исправлен{% endif %}
+      <li class="px-card{% if c.is_hidden %} opacity-60{% endif %}">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[13px] text-ink-soft">
+            <span class="font-pixel text-[13px] text-ink">{{ c.created_by|person }}</span>
+            · {{ c.created_at|date:"SHORT_DATE_FORMAT" }}{% if c.edited_at %} · исправлен{% endif %}
           </span>
-          <span class="d-flex flex-wrap gap-1">
-            {% if c.label %}<span class="badge text-bg-warning">{{ c.label }}</span>{% endif %}
-            {% if c.is_hidden %}<span class="badge text-bg-secondary">скрыт: {{ c.hidden_by|person }}</span>{% endif %}
+          <span class="flex flex-wrap gap-1">
+            {% if c.label %}<span class="px-chip px-chip-alert">{{ c.label }}</span>{% endif %}
+            {% if c.is_hidden %}<span class="px-chip">скрыт: {{ c.hidden_by|person }}</span>{% endif %}
           </span>
         </div>
-        <div class="text-break mt-1">{{ c.text|linebreaksbr }}</div>
+        <div class="mt-2 break-words">{{ c.text|linebreaksbr }}</div>
         {% if c|can_edit_comment:user or can_hide %}
-          <div class="d-flex flex-wrap gap-1 mt-2">
+          <div class="mt-3 flex flex-wrap gap-2">
             {% if c|can_edit_comment:user %}
-              <a class="btn btn-outline-secondary btn-sm" href="{% url 'comment_edit' c.pk %}">Исправить</a>
+              <a class="px-btn px-btn-sm" href="{% url 'comment_edit' c.pk %}">Исправить</a>
             {% endif %}
             {% if can_hide %}
               {% if c.is_hidden %}
-                <form method="post" action="{% url 'comment_unhide' c.pk %}" class="m-0"
+                <form method="post" action="{% url 'comment_unhide' c.pk %}"
                       hx-post="{% url 'comment_unhide' c.pk %}" hx-target="#comments" hx-swap="outerHTML">
                   <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-                  <button class="btn btn-outline-secondary btn-sm" type="submit">Показать снова</button>
+                  <button class="px-btn px-btn-sm" type="submit">Показать снова</button>
                 </form>
               {% else %}
-                <form method="post" action="{% url 'comment_hide' c.pk %}" class="m-0"
+                <form method="post" action="{% url 'comment_hide' c.pk %}"
                       hx-post="{% url 'comment_hide' c.pk %}" hx-target="#comments" hx-swap="outerHTML"
                       hx-confirm="Скрыть комментарий? Его будут видеть только руководители.">
                   <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-                  <button class="btn btn-outline-danger btn-sm" type="submit">Скрыть</button>
+                  <button class="px-btn px-btn-sm px-btn-danger" type="submit">Скрыть</button>
                 </form>
               {% endif %}
             {% endif %}
@@ -52,7 +53,7 @@
         {% endif %}
       </li>
     {% empty %}
-      <li class="list-group-item text-body-secondary">Комментариев пока нет.</li>
+      <li class="text-ink-soft">Комментариев пока нет.</li>
     {% endfor %}
   </ul>
 </section>

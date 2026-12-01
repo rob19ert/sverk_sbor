@@ -63,6 +63,7 @@ def task_list(request):
     if f.get("overdue"):
         qs = qs.overdue()
     page = Paginator(with_overdue_first(qs.distinct()), PAGE_SIZE).get_page(request.GET.get("page"))
+    overdue_count = qs.overdue().distinct().count()
 
     params = request.GET.copy()
     params.pop("page", None)
@@ -79,6 +80,7 @@ def task_list(request):
             "status_label": T(f["status"]).label if f.get("status") else "",
             "has_filters": any(f.get(k) for k in ("status", "project", "assignee", "overdue")),
             "can_create": is_manager(user),
+            "overdue_count": overdue_count,
         },
     )
 

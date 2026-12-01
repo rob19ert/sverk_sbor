@@ -28,6 +28,7 @@ from .forms import (
     WriteOffForm,
 )
 from .models import CODE_ALPHABET, CODE_LENGTH, Box, Discrepancy, StockOperation, StorageLocation
+from .queries import stock_subquery
 from .services import STOCK_SECTIONS, StockError
 
 PAGE_SIZE = 50
@@ -61,7 +62,8 @@ def warehouse(request):
     query = request.GET.get("q", "").strip()[:100]
     only_empty = request.GET.get("empty") == "on"
     archived = request.GET.get("archived") == "on"
-    qs = Box.objects.with_location().filter(is_archived=archived)
+    # item_total — остаток позиции по всем коробкам: по нему видно «Мало» (не больше минимума).
+    qs = Box.objects.with_location().filter(is_archived=archived).annotate(item_total=stock_subquery("item_id"))
     if only_empty:
         qs = qs.filter(quantity=0)
     if query:

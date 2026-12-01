@@ -1,44 +1,48 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load static people %}
 {% block title %}Списания на подтверждение{% endblock %}
 {% block content %}
-{% include "stock/_tabs.html" %}
+<div class="xl:w-[76%]">
+  {% include "stock/_tabs.html" with subtitle="Списания на подтверждение" %}
 
-{% if operations %}
-<form method="post" action="{% url 'stock_confirmations_action' %}" data-once>
-  {% csrf_token %}
-  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-    <label class="form-check m-0 py-2">
-      <input class="form-check-input" type="checkbox" data-check-all="op"> <span class="form-check-label">Отметить все</span>
-    </label>
-    <button type="submit" name="bulk" value="1" class="btn btn-success ms-auto">Подтвердить всё выбранное</button>
-  </div>
-  <ul class="list-group shadow-sm">
-    {% for op in operations %}
-      <li class="list-group-item py-3">
-        <div class="d-flex gap-2">
-          <input class="form-check-input flex-shrink-0 mt-1" type="checkbox" name="op" value="{{ op.pk }}" id="op{{ op.pk }}" style="width: 1.5em; height: 1.5em">
-          <label class="flex-grow-1 text-break" for="op{{ op.pk }}">
-            <span class="fw-semibold">{{ op.taken }} шт. — {{ op.box.item.name }}</span>
-            {% if op.back %}<span class="small text-body-secondary">(уже вернули {{ op.back }})</span>{% endif %}<br>
-            <span class="small">Задача: <a href="{{ op.task.get_absolute_url }}">{{ op.task.title }}</a>{% if op.task.project %} · {{ op.task.project.name }}{% endif %}</span><br>
-            <span class="small text-body-secondary">
-              {{ op.created_by|person }}, {{ op.created_at|date:"SHORT_DATETIME_FORMAT" }} ·
-              <a href="{{ op.box.get_absolute_url }}" class="font-monospace">{{ op.box.code }}</a>, {{ op.box.location.full_name }}
-            </span>
+  <section class="px-window px-window-solid mt-4" aria-label="Списания на подтверждение">
+    {% if operations %}
+      <form method="post" action="{% url 'stock_confirmations_action' %}" data-once>
+        {% csrf_token %}
+        <div class="mb-3 flex flex-wrap items-center gap-3">
+          <label class="flex min-h-11 cursor-pointer items-center gap-2">
+            <input type="checkbox" data-check-all="op"> <span>Отметить все</span>
           </label>
+          <button type="submit" name="bulk" value="1" class="px-btn px-btn-primary ml-auto">Подтвердить всё выбранное</button>
         </div>
-        <div class="d-flex gap-2 mt-2">
-          <button type="submit" name="confirm" value="{{ op.pk }}" class="btn btn-success flex-fill">Подтвердить</button>
-          <button type="submit" name="reject" value="{{ op.pk }}" class="btn btn-outline-danger flex-fill">Отклонить</button>
-        </div>
-      </li>
-    {% endfor %}
-  </ul>
-  <p class="small text-body-secondary mt-2">«Отклонить» возвращает количество в коробку (отдельной строкой в журнале). Причину писать не нужно.</p>
-</form>
-{% else %}
-  <div class="alert alert-light border">Списаний, которые ждут вашего подтверждения, нет.</div>
-{% endif %}
+        <ul class="grid gap-2">
+          {% for op in operations %}
+            <li class="px-card py-3">
+              <div class="flex gap-3">
+                <input type="checkbox" name="op" value="{{ op.pk }}" id="op{{ op.pk }}" class="mt-1 size-5! shrink-0">
+                <label class="min-w-0 flex-1 cursor-pointer font-sans text-[15px] tracking-normal break-words" for="op{{ op.pk }}">
+                  <span class="font-semibold">{{ op.taken }} шт. — {{ op.box.item.name }}</span>
+                  {% if op.back %}<span class="text-[13px] text-ink-soft">(уже вернули {{ op.back }})</span>{% endif %}<br>
+                  <span class="text-[14px]">Задача: <a href="{{ op.task.get_absolute_url }}">{{ op.task.title }}</a>{% if op.task.project %} · {{ op.task.project.name }}{% endif %}</span><br>
+                  <span class="text-[13px] text-ink-soft">
+                    {{ op.created_by|person }}, {{ op.created_at|date:"SHORT_DATETIME_FORMAT" }} ·
+                    <a href="{{ op.box.get_absolute_url }}" class="px-code">{{ op.box.code }}</a>, {{ op.box.location.full_name }}
+                  </span>
+                </label>
+              </div>
+              <div class="mt-3 grid grid-cols-2 gap-2">
+                <button type="submit" name="confirm" value="{{ op.pk }}" class="px-btn px-btn-primary">Подтвердить</button>
+                <button type="submit" name="reject" value="{{ op.pk }}" class="px-btn px-btn-danger">Отклонить</button>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="mt-3 text-[13px] text-ink-soft">«Отклонить» возвращает количество в коробку (отдельной строкой в журнале). Причину писать не нужно.</p>
+      </form>
+    {% else %}
+      <p class="text-ink-soft">Списаний, которые ждут вашего подтверждения, нет.</p>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}
 {% block extra_js %}<script src="{% static 'js/stock.js' %}"></script>{% endblock %}

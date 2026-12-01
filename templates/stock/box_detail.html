@@ -1,80 +1,87 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% block title %}Коробка {{ box.code }}{% endblock %}
 {% block content %}
-<nav aria-label="Навигация" class="small mb-2"><a href="{% url 'warehouse' %}">← Склад</a></nav>
+<div class="mx-auto max-w-4xl">
+  <a class="px-back" href="{% url 'warehouse' %}">← Склад</a>
 
-{% if is_new %}
-  <div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <span>Коробка создана. Напечатайте этикетку и наклейте на коробку.</span>
-    <a class="btn btn-success" href="{% url 'stock_labels' %}?box={{ box.code }}" target="_blank">Печать этикетки</a>
-  </div>
-{% endif %}
+  {% if is_new %}
+    <div class="px-message px-message-success mt-2 flex-wrap items-center justify-between">
+      <span>Коробка создана. Напечатайте этикетку и наклейте на коробку.</span>
+      <a class="px-btn px-btn-sm px-btn-primary" href="{% url 'stock_labels' %}?box={{ box.code }}" target="_blank">Печать этикетки</a>
+    </div>
+  {% endif %}
 
-<div class="card shadow-sm mb-3">
-  <div class="card-body">
-    <div class="row g-3">
-      <div class="col-12 col-sm-4 col-md-3">
+  <section class="px-window px-window-solid mt-2">
+    <div class="grid gap-5 sm:grid-cols-[10rem_1fr] md:grid-cols-[12rem_1fr]">
+      {# На телефоне фото маленькое: главное — количество и кнопка «Взять под задачу». #}
+      <div class="w-24 sm:w-full sm:max-w-48">
         {% if box.item.photo_thumb %}
-          <img src="{{ box.item.photo_thumb.url }}" alt="{{ box.item.name }}" class="img-fluid rounded border">
+          <img src="{{ box.item.photo_thumb.url }}" alt="{{ box.item.name }}" class="w-full border border-card-line">
         {% else %}
-          <div class="ratio ratio-1x1 bg-body-secondary rounded border d-flex"><span class="d-flex align-items-center justify-content-center text-body-secondary small">нет фото</span></div>
+          <div class="px-photo-empty">нет фото</div>
         {% endif %}
       </div>
-      <div class="col-12 col-sm-8 col-md-9">
-        <h1 class="h4 text-break mb-1"><a href="{{ box.item.get_absolute_url }}" class="text-body">{{ box.item.name }}</a></h1>
+      <div class="min-w-0">
+        <h1 class="font-sans text-[22px] font-semibold break-words md:text-[28px]"><a href="{{ box.item.get_absolute_url }}" class="text-ink">{{ box.item.name }}</a></h1>
         {% if box.item.is_discontinued %}
-          <div class="alert alert-warning py-1 px-2 small mb-2">Снят с производства{% if box.item.replacement %}, замена: <a href="{{ box.item.replacement.get_absolute_url }}">{{ box.item.replacement.name }}</a>{% endif %}</div>
+          <div class="px-message px-message-warning mt-3 py-2 text-[14px]">
+            <div>Снят с производства{% if box.item.replacement %}, замена: <a href="{{ box.item.replacement.get_absolute_url }}">{{ box.item.replacement.name }}</a>{% endif %}</div>
+          </div>
         {% endif %}
-        {% if box.is_archived %}<span class="badge text-bg-secondary mb-2">Коробка в архиве</span>{% endif %}
-        <div class="text-break mb-1">{{ box.location.full_name }}</div>
-        <div class="small text-body-secondary mb-2">Код коробки: <span class="font-monospace fw-semibold">{{ box.code }}</span></div>
-        <div class="display-5 fw-bold lh-1">{{ box.quantity }} <span class="fs-5 fw-normal">шт.</span></div>
+        {% if box.is_archived %}<p class="mt-3"><span class="px-chip">Коробка в архиве</span></p>{% endif %}
+        <p class="mt-3 font-pixel text-[14px] break-words">{{ box.location.full_name }}</p>
+        <p class="mt-1 text-[14px] text-ink-soft">Код коробки: <span class="px-code font-semibold text-ink">{{ box.code }}</span></p>
+        <p class="mt-4"><span class="px-big-number">{{ box.quantity }}</span> <span class="font-pixel text-[16px]">шт.</span></p>
       </div>
     </div>
 
     {% if not box.is_archived %}
-      <div class="d-grid gap-2 mt-3">
+      <div class="mt-6 grid gap-3">
         {% if can_issue %}
-          <a class="btn btn-primary btn-lg py-3" href="{% url 'box_issue' box.code %}">Взять под задачу</a>
+          <a class="px-btn px-btn-primary min-h-14 w-full text-[16px]" href="{% url 'box_issue' box.code %}">Взять под задачу</a>
         {% elif box.quantity %}
-          <div class="small text-body-secondary">Взять под задачу нельзя: у вас нет открытых задач.</div>
+          <p class="text-[14px] text-ink-soft">Взять под задачу нельзя: у вас нет открытых задач.</p>
         {% endif %}
-        <a class="btn btn-outline-warning" href="{% url 'box_discrepancy' box.code %}">Сообщить о расхождении</a>
+        <a class="px-btn w-full" href="{% url 'box_discrepancy' box.code %}">Сообщить о расхождении</a>
       </div>
     {% endif %}
     {% if open_discrepancies %}
-      <div class="alert alert-warning py-2 small mt-2 mb-0">По этой коробке открытых расхождений: {{ open_discrepancies }}. <a href="{% url 'stock_discrepancies' %}">Разобрать</a></div>
+      <div class="px-message px-message-warning mt-3 text-[14px]">
+        <div>По этой коробке открытых расхождений: {{ open_discrepancies }}. <a href="{% url 'stock_discrepancies' %}">Разобрать</a></div>
+      </div>
     {% endif %}
 
-    <div class="d-flex flex-wrap gap-2 mt-3">
-      <a class="btn btn-outline-dark" href="{% url 'stock_labels' %}?box={{ box.code }}" target="_blank">Печать этикетки</a>
+    <div class="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
+      <a class="px-btn px-btn-sm" href="{% url 'stock_labels' %}?box={{ box.code }}" target="_blank">Печать этикетки</a>
       {% if can_edit %}
         {% if not box.is_archived %}
-          {% if box.quantity == 0 %}<a class="btn btn-primary" href="{% url 'box_refill' box.code %}">Пополнить</a>{% endif %}
-          <a class="btn btn-outline-primary" href="{% url 'box_move' box.code %}">Переместить</a>
-          <a class="btn btn-outline-warning" href="{% url 'box_adjust' box.code %}">Корректировка</a>
-          {% if box.quantity %}<a class="btn btn-outline-danger" href="{% url 'box_writeoff' box.code %}">Списать брак</a>{% endif %}
+          {% if box.quantity == 0 %}<a class="px-btn px-btn-sm px-btn-primary" href="{% url 'box_refill' box.code %}">Пополнить</a>{% endif %}
+          <a class="px-btn px-btn-sm" href="{% url 'box_move' box.code %}">Переместить</a>
+          <a class="px-btn px-btn-sm" href="{% url 'box_adjust' box.code %}">Корректировка</a>
+          {% if box.quantity %}<a class="px-btn px-btn-sm px-btn-danger" href="{% url 'box_writeoff' box.code %}">Списать брак</a>{% endif %}
           {% if box.quantity == 0 %}
-            <form method="post" action="{% url 'box_archive' box.code %}" class="m-0">
-              {% csrf_token %}<button type="submit" class="btn btn-outline-secondary">В архив</button>
+            <form method="post" action="{% url 'box_archive' box.code %}">
+              {% csrf_token %}<button type="submit" class="px-btn px-btn-sm">В архив</button>
             </form>
           {% endif %}
         {% else %}
-          <form method="post" action="{% url 'box_restore' box.code %}" class="m-0">
-            {% csrf_token %}<button type="submit" class="btn btn-outline-secondary">Вернуть из архива</button>
+          <form method="post" action="{% url 'box_restore' box.code %}">
+            {% csrf_token %}<button type="submit" class="px-btn px-btn-sm">Вернуть из архива</button>
           </form>
         {% endif %}
       {% endif %}
     </div>
-  </div>
-</div>
+  </section>
 
-<h2 class="h5">История операций</h2>
-<ul class="list-group shadow-sm">
-  {% for op in operations %}
-    {% include "stock/_operation.html" with show_box=False %}
-  {% empty %}
-    <li class="list-group-item text-body-secondary">Операций нет.</li>
-  {% endfor %}
-</ul>
+  <section class="px-window px-window-solid mt-6" aria-labelledby="box-history">
+    <h2 id="box-history">История операций</h2>
+    <ul class="mt-4 grid gap-1">
+      {% for op in operations %}
+        {% include "stock/_operation.html" with show_box=False %}
+      {% empty %}
+        <li class="text-ink-soft">Операций нет.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
 {% endblock %}

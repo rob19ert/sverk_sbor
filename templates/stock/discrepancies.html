@@ -1,45 +1,49 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load static people %}
 {% block title %}Расхождения{% endblock %}
 {% block content %}
-{% include "stock/_tabs.html" %}
+<div class="xl:w-[76%]">
+  {% include "stock/_tabs.html" with subtitle="Расхождения" %}
 
-<form method="get" class="mb-2">
-  <label class="form-check">
-    <input class="form-check-input" type="checkbox" name="all" {% if show_all %}checked{% endif %} data-autosubmit>
-    <span class="form-check-label">Показать и закрытые</span>
-  </label>
-</form>
+  <section class="px-window px-window-solid mt-4" aria-label="Расхождения">
+    <form method="get">
+      <label class="flex min-h-8 cursor-pointer items-center gap-2">
+        <input type="checkbox" name="all" data-autosubmit{% if show_all %} checked{% endif %}>
+        <span>Показать и закрытые</span>
+      </label>
+    </form>
 
-<ul class="list-group shadow-sm">
-  {% for d in items %}
-    <li class="list-group-item py-3">
-      <div class="d-flex flex-wrap justify-content-between gap-1">
-        <a href="{{ d.box.get_absolute_url }}" class="fw-semibold text-break">{{ d.box.item.name }}</a>
-        <span class="badge {% if d.is_open %}text-bg-warning{% else %}text-bg-light border{% endif %}">{{ d.get_status_display }}</span>
-      </div>
-      <div class="small text-body-secondary text-break"><span class="font-monospace">{{ d.box.code }}</span> · {{ d.box.location.full_name }}</div>
-      <div class="mt-1">
-        В базе было <strong>{{ d.recorded_quantity }}</strong>, на деле <strong>{{ d.actual_quantity }}</strong>
-        <span class="small text-body-secondary">(сейчас в базе {{ d.box.quantity }})</span>
-      </div>
-      {% if d.comment %}<div class="small text-break">«{{ d.comment }}»</div>{% endif %}
-      <div class="small text-body-secondary">{{ d.created_by|person }}, {{ d.created_at|date:"SHORT_DATETIME_FORMAT" }}</div>
-      {% if d.is_open %}
-        <div class="d-flex flex-wrap gap-2 mt-2">
-          <a class="btn btn-primary" href="{% url 'stock_discrepancy_fix' d.pk %}">Исправить остаток</a>
-          <form method="post" action="{% url 'stock_discrepancy_close' d.pk %}" class="m-0" data-once>
-            {% csrf_token %}<button type="submit" class="btn btn-outline-secondary">Закрыть без изменений</button>
-          </form>
-        </div>
-      {% else %}
-        <div class="small text-body-secondary">Закрыл(а): {{ d.resolved_by|person }}, {{ d.resolved_at|date:"SHORT_DATETIME_FORMAT" }}</div>
-      {% endif %}
-    </li>
-  {% empty %}
-    <li class="list-group-item text-body-secondary">{% if show_all %}Расхождений не было.{% else %}Открытых расхождений нет.{% endif %}</li>
-  {% endfor %}
-</ul>
-{% include "stock/_pager.html" %}
+    <ul class="mt-4 grid gap-2">
+      {% for d in items %}
+        <li class="px-card py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <a href="{{ d.box.get_absolute_url }}" class="font-semibold break-words">{{ d.box.item.name }}</a>
+            <span class="px-chip{% if d.is_open %} px-chip-alert{% endif %}">{{ d.get_status_display }}</span>
+          </div>
+          <div class="text-[13px] break-words text-ink-soft"><span class="px-code">{{ d.box.code }}</span> · {{ d.box.location.full_name }}</div>
+          <div class="mt-2">
+            В базе было <span class="font-semibold">{{ d.recorded_quantity }}</span>, на деле <span class="font-semibold">{{ d.actual_quantity }}</span>
+            <span class="text-[13px] text-ink-soft">(сейчас в базе {{ d.box.quantity }})</span>
+          </div>
+          {% if d.comment %}<div class="mt-1 text-[14px] break-words">«{{ d.comment }}»</div>{% endif %}
+          <div class="mt-1 text-[13px] text-ink-soft">{{ d.created_by|person }}, {{ d.created_at|date:"SHORT_DATETIME_FORMAT" }}</div>
+          {% if d.is_open %}
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a class="px-btn px-btn-sm px-btn-primary" href="{% url 'stock_discrepancy_fix' d.pk %}">Исправить остаток</a>
+              <form method="post" action="{% url 'stock_discrepancy_close' d.pk %}" data-once>
+                {% csrf_token %}<button type="submit" class="px-btn px-btn-sm">Закрыть без изменений</button>
+              </form>
+            </div>
+          {% else %}
+            <div class="mt-1 text-[13px] text-ink-soft">Закрыл(а): {{ d.resolved_by|person }}, {{ d.resolved_at|date:"SHORT_DATETIME_FORMAT" }}</div>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="text-ink-soft">{% if show_all %}Расхождений не было.{% else %}Открытых расхождений нет.{% endif %}</li>
+      {% endfor %}
+    </ul>
+    <div class="mt-4">{% include "ui/_pager.html" %}</div>
+  </section>
+</div>
 {% endblock %}
 {% block extra_js %}<script src="{% static 'js/stock.js' %}"></script>{% endblock %}

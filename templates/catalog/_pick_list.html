@@ -1,8 +1,9 @@
+{# Результаты поиска позиции (замена в каталоге, приход на склад). Щелчок пишет позицию в скрытое поле. #}
 {% for item in items %}
-  <button type="button" class="list-group-item list-group-item-action text-start text-break"
+  <button type="button" class="px-card w-full cursor-pointer text-left break-words"
           data-pick-id="{{ item.pk }}" data-pick-name="{{ item.name }}">
-    {{ item.name }}{% if item.is_discontinued %} <span class="badge text-bg-warning">снят</span>{% endif %}
+    {{ item.name }}{% if item.is_discontinued %} <span class="px-chip px-chip-alert">снят</span>{% endif %}
   </button>
 {% empty %}
-  {% if query %}<div class="list-group-item text-body-secondary">Ничего не найдено.</div>{% endif %}
+  {% if query %}<p class="px-card text-ink-soft">Ничего не найдено.</p>{% endif %}
 {% endfor %}

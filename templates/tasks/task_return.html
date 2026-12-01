@@ -1,20 +1,24 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% block title %}Вернуть в работу{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <h1 class="h3 mb-3 text-break">Вернуть в работу: «{{ task.title }}»</h1>
-    <form method="post" class="card card-body shadow-sm">
+<div class="mx-auto max-w-2xl">
+  <a class="px-back" href="{% url 'task_detail' task.pk %}">← Задача</a>
+  <section class="px-window px-window-solid mt-2">
+    <h1 class="break-words">Вернуть в работу</h1>
+    <p class="px-subtitle break-words">«{{ task.title }}»</p>
+    <form method="post" class="mt-5">
       {% csrf_token %}
-      <label for="id_comment" class="form-label">Что нужно исправить <span class="text-danger">*</span></label>
-      <textarea name="comment" id="id_comment" rows="4" class="form-control{% if error %} is-invalid{% endif %}" required>{{ comment }}</textarea>
-      {% if error %}<div class="invalid-feedback">{{ error }}</div>{% endif %}
-      <div class="form-text mb-3">Комментарий появится в задаче, статус станет «В работе».</div>
-      <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-warning">Вернуть в работу</button>
-        <a href="{% url 'task_detail' task.pk %}" class="btn btn-outline-secondary">Отмена</a>
+      <div class="px-field{% if error %} px-field-invalid{% endif %}">
+        <label for="id_comment">Что нужно исправить *</label>
+        <textarea name="comment" id="id_comment" rows="4" required aria-describedby="id_comment_help">{{ comment }}</textarea>
+        <p class="px-help" id="id_comment_help">Комментарий появится в задаче, статус станет «В работе».</p>
+        {% if error %}<p class="px-error">{{ error }}</p>{% endif %}
+      </div>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <button type="submit" class="px-btn px-btn-primary">Вернуть в работу</button>
+        <a href="{% url 'task_detail' task.pk %}" class="px-btn">Отмена</a>
       </div>
     </form>
-  </div>
+  </section>
 </div>
 {% endblock %}

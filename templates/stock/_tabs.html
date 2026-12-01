@@ -1,20 +1,26 @@
+{# Шапка склада: заголовок, главные действия и вкладки. Параметры: tab, can_edit, subtitle. #}
 {% with counters=stock_counters %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Склад</h1>
-  <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-primary" href="{% url 'scan' %}">Сканировать</a>
-    {% if can_edit %}<a class="btn btn-primary" href="{% url 'stock_receive' %}">+ Приход</a>{% endif %}
+<section class="px-window">
+  <div class="px-head">
+    <div>
+      <h1>Склад</h1>
+      <p class="px-subtitle">{{ subtitle|default:"Коробки и остатки" }}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a class="px-btn px-btn-primary" href="{% url 'scan' %}">Сканировать</a>
+      {% if can_edit %}<a class="px-btn" href="{% url 'stock_receive' %}">+ Приход</a>{% endif %}
+    </div>
   </div>
-</div>
-<ul class="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden mb-3">
-  <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'boxes' %} active{% endif %}" href="{% url 'warehouse' %}">Коробки</a></li>
-  <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'journal' %} active{% endif %}" href="{% url 'stock_journal' %}">Журнал операций</a></li>
-  <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'locations' %} active{% endif %}" href="{% url 'stock_locations' %}">Места хранения</a></li>
-  {% if counters.can_confirm %}
-    <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'confirm' %} active{% endif %}" href="{% url 'stock_confirmations' %}">На подтверждение{% if counters.pending %} <span class="badge text-bg-warning">{{ counters.pending }}</span>{% endif %}</a></li>
-  {% endif %}
-  {% if counters.is_admin %}
-    <li class="nav-item"><a class="nav-link text-nowrap{% if tab == 'discrepancies' %} active{% endif %}" href="{% url 'stock_discrepancies' %}">Расхождения{% if counters.discrepancies %} <span class="badge text-bg-danger">{{ counters.discrepancies }}</span>{% endif %}</a></li>
-  {% endif %}
-</ul>
+  <nav class="px-tabs mt-4" aria-label="Разделы склада">
+    <a class="px-tab" href="{% url 'warehouse' %}"{% if tab == 'boxes' %} aria-current="page"{% endif %}>Коробки</a>
+    <a class="px-tab" href="{% url 'stock_journal' %}"{% if tab == 'journal' %} aria-current="page"{% endif %}>Журнал операций</a>
+    <a class="px-tab" href="{% url 'stock_locations' %}"{% if tab == 'locations' %} aria-current="page"{% endif %}>Места хранения</a>
+    {% if counters.can_confirm %}
+      <a class="px-tab gap-2" href="{% url 'stock_confirmations' %}"{% if tab == 'confirm' %} aria-current="page"{% endif %}>На подтверждение{% if counters.pending %} <span class="px-badge">{{ counters.pending }}</span>{% endif %}</a>
+    {% endif %}
+    {% if counters.is_admin %}
+      <a class="px-tab gap-2" href="{% url 'stock_discrepancies' %}"{% if tab == 'discrepancies' %} aria-current="page"{% endif %}>Расхождения{% if counters.discrepancies %} <span class="px-badge">{{ counters.discrepancies }}</span>{% endif %}</a>
+    {% endif %}
+  </nav>
+</section>
 {% endwith %}

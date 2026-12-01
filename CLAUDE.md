@@ -176,9 +176,20 @@
    JS вместо Bootstrap — static/js/ui.js (data-dialog-open/-close для <dialog>, data-toggle, data-dismiss).
    Меню: ноутбук — верхняя панель; телефон — нижняя (Задачи·Проекты·Каталог·Склад) + ☰ шторка.
    Витрина — /styleguide/?theme=… (только администратор).
-   Непереведённые страницы extends "base_legacy.html" (старый Bootstrap-каркас). Части 2–3: задачи,
-   каталог, склад по макету, затем все остальные; в конце удалить base_legacy, static/vendor/bootstrap,
-   crispy-forms и crispy-bootstrap5.
+   Непереведённые страницы extends "base_legacy.html" (старый Bootstrap-каркас).
+   Часть 2 сделана (01.12.2026): задачи, каталог, склад (все их страницы) по макету, всего 355 тестов OK, миграций нет.
+   Раскладка списков: плашка-шапка (px-window px-head) → промежуток со сценой на телефоне (px-scene-gap) → окно списка;
+   задачи — окно справа (xl), склад — слева (xl), каталог — шапка слева вверху и окно во всю ширину.
+   Таблица на ноутбуке / карточки на телефоне; если в строках есть поля формы — ОДИН список с grid
+   (иначе скрытая копия галочек тоже отправится; см. stock/warehouse.html).
+   Комментарии: core/_comments.html (новый) или core/_comments_legacy.html — выбор в comments.comments_template()
+   по NEW_DESIGN_TARGETS (пока только tasks.task); тег comments_block стал simple_tag.
+   Новое: ui/_pager.html, stock/_box_state.html («Мало» по item_total — аннотация в views.warehouse),
+   фильтр {{ n|ru_plural:"задача,задачи,задач" }} (core/templatetags/ui.py), data-autosubmit перенесён в ui.js.
+   Фильтр op_badge удалён; task_badge и tasks/_task_item.html, stock/_pager.html остаются для старых страниц
+   (проект, база знаний). scan.js показывает сообщения классами px-message.
+   Часть 3: остальные страницы (проекты, BOM, база знаний, сотрудники, настройки, вход); затем удалить
+   base_legacy, _comments_legacy, task_badge, stock/_pager.html, static/vendor/bootstrap, crispy-forms и crispy-bootstrap5.
    Блок «Передача задания» из макета «Почта смены» пока не делаем. Сцены для других разделов нарисует пользователь.
    Широкая сцена «Ночной смены» всего 1024 px — на больших мониторах может быть мыльной.
    Вид на настоящем телефоне руками ещё не проверялся (снимки 360 px — в Chrome без окна).

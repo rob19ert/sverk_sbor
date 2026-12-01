@@ -1,18 +1,20 @@
-{% load people stock_tags %}
+{% load people %}
 {# Одна строка журнала. show_box — показывать ли коробку (в истории самой коробки не нужно). #}
-<li class="list-group-item py-2">
-  <div class="d-flex flex-wrap justify-content-between gap-1">
-    <span class="d-flex flex-wrap align-items-center gap-2">
-      <span class="badge {{ op.kind|op_badge }}">{{ op.get_kind_display }}</span>
-      {% if op.kind != "move" %}<strong>{{ op.signed_change }}</strong> <span class="small text-body-secondary">→ остаток {{ op.quantity_after }}</span>{% endif %}
+<li class="px-card">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="flex flex-wrap items-center gap-2">
+      <span class="px-chip{% if op.kind == 'writeoff' or op.kind == 'reject' or op.kind == 'adjust' %} px-chip-alert{% endif %}">{{ op.get_kind_display }}</span>
+      {% if op.kind != "move" %}<span class="font-semibold">{{ op.signed_change }}</span> <span class="text-[13px] text-ink-soft">→ остаток {{ op.quantity_after }}</span>{% endif %}
     </span>
-    <span class="small text-body-secondary">{{ op.created_at|date:"SHORT_DATE_FORMAT" }} · {{ op.created_by|person }}</span>
+    <span class="text-[13px] text-ink-soft">{{ op.created_at|date:"SHORT_DATE_FORMAT" }} · {{ op.created_by|person }}</span>
   </div>
   {% if show_box %}
-    <div class="small text-break"><a href="{{ op.box.get_absolute_url }}">{{ op.box.code }}</a> — {{ op.box.item.name }}</div>
+    <div class="mt-1 text-[14px] break-words"><a href="{{ op.box.get_absolute_url }}" class="px-code">{{ op.box.code }}</a> — {{ op.box.item.name }}</div>
   {% endif %}
-  {% if op.kind == "move" %}<div class="small text-break">{{ op.from_location.full_name }} → {{ op.to_location.full_name }}</div>{% endif %}
-  {% if op.task %}<div class="small text-break">Задача: <a href="{{ op.task.get_absolute_url }}">{{ op.task.title }}</a>{% if op.confirmation %} · <span class="{% if op.confirmation == 'pending' %}text-warning-emphasis fw-semibold{% elif op.confirmation == 'rejected' %}text-danger{% endif %}">{{ op.get_confirmation_display }}</span>{% if op.confirmed_by_id and op.confirmed_by_id != op.created_by_id %} ({{ op.confirmed_by|person }}){% endif %}{% endif %}</div>{% endif %}
-  {% if op.source_operation_id %}<div class="small text-body-secondary">По списанию от {{ op.source_operation.created_at|date:"SHORT_DATE_FORMAT" }} ({{ op.source_operation.taken }} шт.)</div>{% endif %}
-  {% if op.reason %}<div class="small text-break text-body-secondary">Причина: {{ op.reason }}</div>{% endif %}
+  {% if op.kind == "move" %}<div class="mt-1 text-[14px] break-words">{{ op.from_location.full_name }} → {{ op.to_location.full_name }}</div>{% endif %}
+  {% if op.task %}
+    <div class="mt-1 text-[14px] break-words">Задача: <a href="{{ op.task.get_absolute_url }}">{{ op.task.title }}</a>{% if op.confirmation %} · <span class="{% if op.confirmation == 'pending' or op.confirmation == 'rejected' %}font-semibold text-alert{% endif %}">{{ op.get_confirmation_display }}</span>{% if op.confirmed_by_id and op.confirmed_by_id != op.created_by_id %} ({{ op.confirmed_by|person }}){% endif %}{% endif %}</div>
+  {% endif %}
+  {% if op.source_operation_id %}<div class="mt-1 text-[13px] text-ink-soft">По списанию от {{ op.source_operation.created_at|date:"SHORT_DATE_FORMAT" }} ({{ op.source_operation.taken }} шт.)</div>{% endif %}
+  {% if op.reason %}<div class="mt-1 text-[13px] break-words text-ink-soft">Причина: {{ op.reason }}</div>{% endif %}
 </li>

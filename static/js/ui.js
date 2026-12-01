@@ -5,8 +5,10 @@
   В шаблоне:
     data-dialog-open="id"    — открыть всплывающее окно <dialog id="id">
     data-dialog-close        — закрыть окно, внутри которого стоит кнопка
-    data-toggle="id"         — показать/скрыть блок с этим id (атрибут hidden)
+    data-toggle="id"         — показать/скрыть блок с этим id (атрибут hidden;
+                               у блока .px-collapse-md — только на телефоне, отметка data-open)
     data-dismiss             — убрать блок с классом .js-dismissible (сообщение)
+    data-autosubmit          — у галочки или выпадающего списка: изменили → форма отправляется
 */
 (function () {
   "use strict";
@@ -37,8 +39,15 @@
       var block = document.getElementById(toggler.dataset.toggle);
       if (block) {
         event.preventDefault();
-        block.hidden = !block.hidden;
-        toggler.setAttribute("aria-expanded", String(!block.hidden));
+        var open;
+        if (block.classList.contains("px-collapse-md")) {
+          // Свёрнут только на телефоне: переключаем отметку data-open, а не hidden.
+          open = block.toggleAttribute("data-open");
+        } else {
+          block.hidden = !block.hidden;
+          open = !block.hidden;
+        }
+        toggler.setAttribute("aria-expanded", String(open));
       }
       return;
     }
@@ -54,6 +63,14 @@
     if (event.target.tagName === "DIALOG" && event.target.open) {
       event.target.close();
     }
+  });
+
+  // Фильтры: галочка или выпадающий список сразу применяются.
+  document.addEventListener("change", function (event) {
+    var field = event.target;
+    // submit(), а не requestSubmit(): страница перезагружается целиком, даже если у формы
+    // есть HTMX-поиск (в каталоге галочки меняют и ссылки дерева категорий).
+    if (field.matches("[data-autosubmit]") && field.form) field.form.submit();
   });
 
   // Открытое меню-«шторка» закрываем при переходе по ссылке (кнопка «назад» в браузере).

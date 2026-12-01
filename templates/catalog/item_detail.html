@@ -1,136 +1,133 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load people %}
 {% block title %}{{ item.name }}{% endblock %}
 {% block content %}
-<nav aria-label="Путь">
-  <ol class="breadcrumb mb-2">
-    <li class="breadcrumb-item"><a href="{% url 'catalog_section' item.section %}">{{ section_label }}</a></li>
-    {% for crumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{% url 'catalog_category' crumb.pk %}">{{ crumb.name }}</a></li>
-    {% endfor %}
-  </ol>
-</nav>
+<div class="mx-auto max-w-5xl">
+  <nav class="px-crumbs" aria-label="Путь">
+    <span><a href="{% url 'catalog_section' item.section %}">{{ section_label }}</a></span>
+    {% for crumb in breadcrumbs %}<span><a href="{% url 'catalog_category' crumb.pk %}">{{ crumb.name }}</a></span>{% endfor %}
+  </nav>
 
-<h1 class="h3 mb-3 text-break">
-  {{ item.name }}
-  {% if item.is_discontinued %}<span class="badge text-bg-warning align-middle fs-6">снят с производства</span>{% endif %}
-  {% if item.is_archived %}<span class="badge text-bg-secondary align-middle fs-6">архив</span>{% endif %}
-</h1>
-
-{% if item.is_discontinued %}
-  <div class="alert alert-warning">
-    <strong>Снят с производства</strong> →
-    {% if item.replacement %}
-      замена: <a href="{% url 'item_detail' item.replacement.pk %}" class="alert-link">{{ item.replacement.name }}</a>{% if item.replacement.is_archived %} (в архиве){% endif %}
-    {% else %}
-      замена не указана.
-    {% endif %}
-  </div>
-{% endif %}
-{% if item.is_archived %}
-  <div class="alert alert-secondary">Позиция в архиве.</div>
-{% endif %}
-
-{% if can_edit %}
-  <div class="d-flex flex-wrap gap-2 mb-3">
-    <a class="btn btn-outline-primary btn-sm" href="{% url 'item_edit' item.pk %}">Изменить</a>
-    {% if not item.is_archived %}
-      <a class="btn btn-outline-secondary btn-sm" href="{% url 'item_move' item.pk %}">Переместить в другую категорию</a>
-      <form method="post" action="{% url 'item_archive' item.pk %}" class="m-0">
-        {% csrf_token %}
-        <button class="btn btn-outline-danger btn-sm" type="submit"
-                onclick="return confirm('Убрать позицию в архив?')">В архив</button>
-      </form>
-    {% else %}
-      <form method="post" action="{% url 'item_restore' item.pk %}" class="m-0">
-        {% csrf_token %}
-        <button class="btn btn-outline-success btn-sm" type="submit">Вернуть из архива</button>
-      </form>
-    {% endif %}
-  </div>
-{% endif %}
-
-<div class="row g-3">
-  <div class="col-12 col-md-5">
-    {% if item.photo %}
-      <a href="{{ item.photo.url }}" target="_blank" rel="noopener">
-        <img src="{{ item.photo.url }}" alt="Фото: {{ item.name }}" class="img-fluid rounded border">
-      </a>
-    {% else %}
-      <div class="rounded border bg-body-secondary text-body-secondary d-flex align-items-center justify-content-center" style="aspect-ratio: 4 / 3">Нет фото</div>
-    {% endif %}
-  </div>
-
-  <div class="col-12 col-md-7">
-    <dl class="row mb-3">
-      <dt class="col-5 col-sm-4">Раздел</dt>
-      <dd class="col-7 col-sm-8">{{ section_label }}</dd>
-      <dt class="col-5 col-sm-4">Категория</dt>
-      <dd class="col-7 col-sm-8 text-break">{% if item.category %}{{ item.category.path }}{% else %}—{% endif %}</dd>
-      <dt class="col-5 col-sm-4">Мин. остаток</dt>
-      <dd class="col-7 col-sm-8">{{ item.min_stock }}</dd>
-      <dt class="col-5 col-sm-4">Примечание</dt>
-      <dd class="col-7 col-sm-8 text-break">{{ item.note|default:"—"|linebreaksbr }}</dd>
-      <dt class="col-5 col-sm-4">Создал</dt>
-      <dd class="col-7 col-sm-8">{{ item.created_by|person }}, {{ item.created_at|date:"SHORT_DATE_FORMAT" }}</dd>
-      <dt class="col-5 col-sm-4">Изменено</dt>
-      <dd class="col-7 col-sm-8">{{ item.updated_at|date:"SHORT_DATE_FORMAT" }}</dd>
-    </dl>
-
-    <div class="card mb-3">
-      <div class="card-header fw-semibold d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span>На складе</span>
-        {% if can_receive %}<a class="btn btn-sm btn-outline-primary" href="{% url 'stock_receive' %}?item={{ item.pk }}">+ Приход</a>{% endif %}
+  <section class="px-window px-window-solid mt-2">
+    {# Наименование — обычным шрифтом: в нём номиналы и партномера. #}
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <h1 class="font-sans text-[24px] font-semibold break-words md:text-[30px]">{{ item.name }}</h1>
+      <div class="flex flex-wrap gap-2">
+        {% if item.is_discontinued %}<span class="px-chip px-chip-alert">Снят с производства</span>{% endif %}
+        {% if item.is_archived %}<span class="px-chip">Архив</span>{% endif %}
       </div>
-      <div class="card-body">
-        <p class="mb-2">Всего: <strong>{{ stock_total }}</strong>{% if item.min_stock and stock_total <= item.min_stock %} <span class="badge text-bg-warning">не больше минимума ({{ item.min_stock }})</span>{% endif %}</p>
-        {% if stock_locations %}
-          <ul class="list-unstyled mb-0">
-            {% for box in stock_locations %}
-              <li class="text-break"><a href="{{ box.get_absolute_url }}">{{ box.code }}</a> — {{ box.location.full_name }}: <strong>{{ box.quantity }}</strong> шт.</li>
-            {% endfor %}
-          </ul>
+    </div>
+
+    {% if item.is_discontinued %}
+      <div class="px-message px-message-warning mt-4">
+        <div>
+          <span class="font-semibold">Снят с производства</span> →
+          {% if item.replacement %}
+            замена: <a href="{% url 'item_detail' item.replacement.pk %}">{{ item.replacement.name }}</a>{% if item.replacement.is_archived %} (в архиве){% endif %}
+          {% else %}
+            замена не указана.
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+    {% if item.is_archived %}
+      <div class="px-message mt-4">Позиция в архиве.</div>
+    {% endif %}
+
+    {% if can_edit %}
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a class="px-btn px-btn-sm" href="{% url 'item_edit' item.pk %}">Изменить</a>
+        {% if not item.is_archived %}
+          <a class="px-btn px-btn-sm" href="{% url 'item_move' item.pk %}">Переместить в другую категорию</a>
+          <form method="post" action="{% url 'item_archive' item.pk %}">
+            {% csrf_token %}
+            <button class="px-btn px-btn-sm px-btn-danger" type="submit" onclick="return confirm('Убрать позицию в архив?')">В архив</button>
+          </form>
         {% else %}
-          <p class="text-body-secondary mb-0">На складе нет.</p>
+          <form method="post" action="{% url 'item_restore' item.pk %}">
+            {% csrf_token %}
+            <button class="px-btn px-btn-sm" type="submit">Вернуть из архива</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="mt-6 grid gap-6 md:grid-cols-[2fr_3fr]">
+      <div>
+        {% if item.photo %}
+          <a href="{{ item.photo.url }}" target="_blank" rel="noopener" class="block">
+            <img src="{{ item.photo.url }}" alt="Фото: {{ item.name }}" class="w-full border border-card-line">
+          </a>
+        {% else %}
+          <div class="px-photo-empty aspect-[4/3]">Нет фото</div>
+        {% endif %}
+      </div>
+
+      <div class="min-w-0">
+        <dl class="px-dl">
+          <dt>Раздел</dt><dd>{{ section_label }}</dd>
+          <dt>Категория</dt><dd>{% if item.category %}{{ item.category.path }}{% else %}—{% endif %}</dd>
+          <dt>Мин. остаток</dt><dd>{{ item.min_stock }}</dd>
+          <dt>Примечание</dt><dd>{{ item.note|default:"—"|linebreaksbr }}</dd>
+          <dt>Создал</dt><dd>{{ item.created_by|person }}, {{ item.created_at|date:"SHORT_DATE_FORMAT" }}</dd>
+          <dt>Изменено</dt><dd>{{ item.updated_at|date:"SHORT_DATE_FORMAT" }}</dd>
+        </dl>
+
+        <div class="px-card mt-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-[15px]">На складе</h2>
+            {% if can_receive %}<a class="px-btn px-btn-sm" href="{% url 'stock_receive' %}?item={{ item.pk }}">+ Приход</a>{% endif %}
+          </div>
+          <p class="mt-2">Всего: <span class="font-semibold">{{ stock_total }}</span>
+            {% if item.min_stock and stock_total <= item.min_stock %}<span class="px-chip px-chip-alert ml-1">не больше минимума ({{ item.min_stock }})</span>{% endif %}
+          </p>
+          {% if stock_locations %}
+            <ul class="mt-2 grid gap-1">
+              {% for box in stock_locations %}
+                <li class="break-words"><a href="{{ box.get_absolute_url }}" class="px-code">{{ box.code }}</a> — {{ box.location.full_name }}: <span class="font-semibold">{{ box.quantity }}</span> шт.</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="mt-1 text-ink-soft">На складе нет.</p>
+          {% endif %}
+        </div>
+
+        {% if item.section == "products" %}
+          <p class="mt-4"><span class="px-label">Шаблон изделия:</span>
+            {% if item.product_template %}
+              <a href="{% url 'template_detail' item.product_template.pk %}">открыть</a>
+            {% elif can_edit and not item.is_archived %}
+              <a href="{% url 'template_create' %}?item={{ item.pk }}">создать</a>
+            {% else %}
+              нет
+            {% endif %}
+          </p>
+        {% endif %}
+
+        {% if replaces %}
+          <div class="mt-4">
+            <p class="px-label mb-1">Является заменой для:</p>
+            <ul class="grid gap-1">
+              {% for other in replaces %}<li><a href="{% url 'item_detail' other.pk %}">{{ other.name }}</a></li>{% endfor %}
+            </ul>
+          </div>
         {% endif %}
       </div>
     </div>
 
-    {% if item.section == "products" %}
-      <div class="mb-3">
-        <span class="fw-semibold">Шаблон изделия:</span>
-        {% if item.product_template %}
-          <a href="{% url 'template_detail' item.product_template.pk %}">открыть</a>
-        {% elif can_edit and not item.is_archived %}
-          <a href="{% url 'template_create' %}?item={{ item.pk }}">создать</a>
-        {% else %}
-          нет
-        {% endif %}
-      </div>
-    {% endif %}
-
-    {% if replaces %}
-      <div class="mb-3">
-        <div class="fw-semibold mb-1">Является заменой для:</div>
-        <ul class="mb-0">
-          {% for other in replaces %}<li><a href="{% url 'item_detail' other.pk %}">{{ other.name }}</a></li>{% endfor %}
-        </ul>
-      </div>
-    {% endif %}
-  </div>
+    <details class="mt-6 border-t border-line pt-4">
+      <summary class="cursor-pointer font-pixel text-[13px]">История изменений</summary>
+      <ul class="mt-3 grid gap-1 text-[13px]">
+        {% for entry in history %}
+          <li class="px-card py-2">
+            {{ entry.record.history_date|date:"SHORT_DATE_FORMAT" }} · {{ entry.record.history_user|person }} ·
+            {% if entry.record.history_type == "+" %}создана{% elif entry.record.history_type == "-" %}удалена{% elif entry.changed %}изменено: {{ entry.changed|join:", " }}{% else %}сохранена без изменений{% endif %}
+          </li>
+        {% empty %}
+          <li class="text-ink-soft">Записей нет.</li>
+        {% endfor %}
+      </ul>
+    </details>
+  </section>
 </div>
-
-<details class="mt-3">
-  <summary class="fw-semibold">История изменений</summary>
-  <ul class="list-group mt-2">
-    {% for entry in history %}
-      <li class="list-group-item small">
-        {{ entry.record.history_date|date:"SHORT_DATE_FORMAT" }} · {{ entry.record.history_user|person }} ·
-        {% if entry.record.history_type == "+" %}создана{% elif entry.record.history_type == "-" %}удалена{% elif entry.changed %}изменено: {{ entry.changed|join:", " }}{% else %}сохранена без изменений{% endif %}
-      </li>
-    {% empty %}
-      <li class="list-group-item small text-body-secondary">Записей нет.</li>
-    {% endfor %}
-  </ul>
-</details>
 {% endblock %}

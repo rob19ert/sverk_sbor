@@ -408,7 +408,7 @@ class OverdueAndListTests(TasksTestCase):
         page = self.client.get(reverse("tasks"))
         self.assertContains(page, "Моя")
         self.assertNotContains(page, "Чужая")
-        self.assertNotContains(page, "+ Задача")
+        self.assertNotContains(page, "+ Новая задача")
         self.assertContains(self.client.get(reverse("tasks"), {"scope": "all"}), "Чужая")
         # Руководителю по умолчанию — все.
         self.client.force_login(self.manager)

@@ -1,11 +1,11 @@
 {# Количество с крупными кнопками −/+. Параметр: field — поле формы. Кнопки работают через js/stock.js. #}
-<div class="mb-3">
-  <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
-  <div class="input-group input-group-lg" data-stepper>
-    <button type="button" class="btn btn-outline-secondary px-4 fs-3 lh-1" data-step="-1" aria-label="Меньше">−</button>
+<div class="px-field{% if field.errors %} px-field-invalid{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="px-stepper" data-stepper>
+    <button type="button" class="px-btn" data-step="-1" aria-label="Меньше">−</button>
     {{ field }}
-    <button type="button" class="btn btn-outline-secondary px-4 fs-3 lh-1" data-step="1" aria-label="Больше">+</button>
+    <button type="button" class="px-btn" data-step="1" aria-label="Больше">+</button>
   </div>
-  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-  {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  {% if field.help_text %}<p class="px-help">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="px-error">{{ error }}</p>{% endfor %}
 </div>

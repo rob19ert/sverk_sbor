@@ -1,50 +1,61 @@
-{% extends "base_legacy.html" %}
-{% load people task_tags comments stock_tags %}
+{% extends "base.html" %}
+{% load people comments stock_tags %}
 {% block title %}{{ task.title }}{% endblock %}
 {% block content %}
-<nav aria-label="Навигация" class="small mb-2"><a href="{% url 'tasks' %}">← Задачи</a></nav>
+<div class="mx-auto max-w-4xl">
+  <a class="px-back" href="{% url 'tasks' %}">← Задачи</a>
 
-<div class="card shadow-sm mb-3{% if task.is_overdue %} border-start border-danger border-4{% endif %}">
-  <div class="card-body">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-      <h1 class="h4 mb-0 text-break">{{ task.title }}</h1>
-      <span class="d-flex flex-wrap gap-1">
-        {% if task.is_overdue %}<span class="badge text-bg-danger">Просрочена</span>{% endif %}
-        <span class="badge {{ task.status|task_badge }}">{{ task.get_status_display }}</span>
-      </span>
+  <section class="px-window px-window-solid mt-2">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="break-words">{{ task.title }}</h1>
+        <p class="mt-1 font-pixel text-[12px] text-ink-soft">№ {{ task.pk }}</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <span class="px-chip">{{ task.get_status_display }}</span>
+        {% if task.is_overdue %}<span class="px-chip px-chip-alert">Просрочена</span>{% endif %}
+      </div>
     </div>
 
     {% if transitions or can_return or can_edit %}
-      <div class="d-flex flex-wrap gap-2 mb-3">
+      <div class="mt-5 flex flex-wrap gap-3">
         {% for s in transitions %}
-          <form method="post" action="{% url 'task_status' task.pk %}" class="m-0">
+          <form method="post" action="{% url 'task_status' task.pk %}">
             {% csrf_token %}
             <input type="hidden" name="status" value="{{ s.value }}">
-            <button type="submit" class="btn btn-sm {% if s.value == 'done' %}btn-success{% elif s.value == 'cancelled' %}btn-outline-danger{% else %}btn-outline-primary{% endif %}">→ {{ s.label }}</button>
+            <button type="submit" class="px-btn{% if s.value == 'done' or s.value == 'in_progress' or s.value == 'review' %} px-btn-primary{% elif s.value == 'cancelled' %} px-btn-danger{% endif %}">→ {{ s.label }}</button>
           </form>
         {% endfor %}
-        {% if can_return %}<a class="btn btn-sm btn-outline-warning" href="{% url 'task_return' task.pk %}">Вернуть в работу</a>{% endif %}
-        {% if can_edit %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'task_edit' task.pk %}">Изменить</a>{% endif %}
+        {% if can_return %}<a class="px-btn" href="{% url 'task_return' task.pk %}">Вернуть в работу</a>{% endif %}
+        {% if can_edit %}<a class="px-btn" href="{% url 'task_edit' task.pk %}">Изменить</a>{% endif %}
       </div>
     {% endif %}
 
-    <dl class="row mb-0">
-      <dt class="col-5 col-md-3">Срок</dt>
-      <dd class="col-7 col-md-9{% if task.is_overdue %} text-danger fw-semibold{% endif %}">{{ task.deadline|date:"SHORT_DATE_FORMAT" }}{% if task.is_overdue %} — просрочена{% endif %}</dd>
-      <dt class="col-5 col-md-3">Исполнители</dt>
-      <dd class="col-7 col-md-9 text-break">{% for u in task.assignees.all %}{{ u|person }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
-      <dt class="col-5 col-md-3">Проект</dt>
-      <dd class="col-7 col-md-9 text-break">
-        {% if task.project %}<a href="{% url 'project_detail' task.project.pk %}">{{ task.project.name }}</a>{% if task.stage %} · <a href="{% url 'stage_detail' task.stage.pk %}">{{ task.stage.name }}</a>{% endif %}{% else %}без проекта{% endif %}
+    <dl class="px-dl mt-6">
+      <dt>Срок</dt>
+      <dd class="font-pixel text-[14px]{% if task.is_overdue %} text-alert{% endif %}">{{ task.deadline|date:"SHORT_DATE_FORMAT" }}{% if task.is_overdue %} — просрочена{% endif %}</dd>
+      <dt>Исполнители</dt>
+      <dd>{% for u in task.assignees.all %}{{ u|person }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+      <dt>Проект</dt>
+      <dd>
+        {% if task.project %}<a href="{% url 'project_detail' task.project.pk %}">{{ task.project.name }}</a>{% if task.stage %} · <a href="{% url 'stage_detail' task.stage.pk %}">{{ task.stage.name }}</a>{% endif %}{% else %}<span class="text-ink-soft">без проекта</span>{% endif %}
       </dd>
-      <dt class="col-5 col-md-3">Руководитель</dt><dd class="col-7 col-md-9">{{ task.responsible_manager|person }}</dd>
-      <dt class="col-5 col-md-3">Создал</dt><dd class="col-7 col-md-9">{{ task.created_by|person }}, {{ task.created_at|date:"SHORT_DATE_FORMAT" }}</dd>
+      <dt>Руководитель</dt>
+      <dd>{{ task.responsible_manager|person }}</dd>
+      <dt>Создал</dt>
+      <dd>{{ task.created_by|person }}, {{ task.created_at|date:"SHORT_DATE_FORMAT" }}</dd>
     </dl>
-    {% if task.description %}<div class="mt-3 text-break">{{ task.description|linebreaksbr }}</div>{% endif %}
-  </div>
+
+    {% if task.description %}
+      <div class="mt-6 border-t border-line pt-4">
+        <p class="px-label mb-2">Описание</p>
+        <div class="break-words">{{ task.description|linebreaksbr }}</div>
+      </div>
+    {% endif %}
+  </section>
+
+  {% task_stock task %}
+
+  {% comments_block task %}
 </div>
-
-{% task_stock task %}
-
-{% comments_block task %}
 {% endblock %}

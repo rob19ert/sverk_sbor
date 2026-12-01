@@ -13,13 +13,15 @@
   var origins = [window.location.origin];
   try { origins.push(new URL(box.dataset.portalUrl).origin); } catch (e) { /* PORTAL_URL пуст — только текущий адрес */ }
 
+  // kind: success | warning | error | info — цвет полосы сообщения (классы px-message-* в app.css).
   function show(text, kind) {
     message.textContent = text;
-    message.className = "alert alert-" + kind;
+    message.className = "px-message mt-3 px-message-" + kind;
+    message.hidden = false;
   }
 
   function cameraFailed(text) {
-    box.classList.add("d-none");
+    box.hidden = true;
     show(text + " Введите код коробки или найдите её по названию ниже.", "warning");
     var input = document.getElementById("scan-q");
     if (input) input.focus();
@@ -82,7 +84,7 @@
       cameraFailed("Не получилось включить камеру.");
     }
   });
-  if (hint) hint.classList.remove("d-none");
+  if (hint) hint.hidden = false;
 
   // Уходим со страницы — выключаем камеру.
   window.addEventListener("pagehide", function () { if (scanner.isScanning) scanner.stop().catch(function () {}); });

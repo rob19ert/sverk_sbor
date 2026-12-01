@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.static import serve
 
-from .comments import add_comment, comments_context, get_target
+from .comments import add_comment, comments_context, comments_template, get_target
 from .forms import PortalSettingsForm
 from .models import Comment, PortalSettings
 from .permissions import admin_required, manager_required
@@ -107,7 +107,7 @@ def _clean_comment_text(text):
 
 def _comments_response(request, target, error=""):
     if request.htmx:
-        return render(request, "core/_comments.html", comments_context(target, request.user, error))
+        return render(request, comments_template(target), comments_context(target, request.user, error))
     if error:
         messages.error(request, error)
     return redirect(target.get_absolute_url() + "#comments")

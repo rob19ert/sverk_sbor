@@ -1,0 +1,11 @@
+{% comment %}
+  Листалка страниц. Параметры из контекста: page (страница Paginator), filter_query (текущие фильтры).
+  extra_query — ещё параметры, которых нет в filter_query (например, "scope=mine").
+{% endcomment %}
+{% if page.has_other_pages %}
+  <nav class="flex flex-wrap items-center justify-center gap-3" aria-label="Страницы">
+    {% if page.has_previous %}<a class="px-btn px-btn-sm" href="?{% if extra_query %}{{ extra_query }}&amp;{% endif %}{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.previous_page_number }}">← Назад</a>{% endif %}
+    <span class="font-pixel text-[12px] text-ink-soft">Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="px-btn px-btn-sm" href="?{% if extra_query %}{{ extra_query }}&amp;{% endif %}{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.next_page_number }}">Дальше →</a>{% endif %}
+  </nav>
+{% endif %}

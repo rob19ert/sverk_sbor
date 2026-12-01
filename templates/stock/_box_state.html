@@ -1,0 +1,9 @@
+{% comment %}
+  Состояние коробки в списке. «Мало» — когда всего этой позиции на складе не больше минимума
+  (box.item_total считает view склада). hide_ok — не показывать «В наличии» (карточка на телефоне).
+{% endcomment %}
+{% if box.is_archived %}<span class="px-chip">В архиве</span>
+{% elif not box.quantity %}<span class="px-chip">Пусто</span>
+{% elif box.item.min_stock and box.item_total <= box.item.min_stock %}<span class="px-chip px-chip-alert">Мало</span>
+{% elif not hide_ok %}<span class="px-chip">В наличии</span>{% endif %}
+{% if box.item.is_discontinued %}<span class="px-chip px-chip-alert">снят с производства</span>{% endif %}

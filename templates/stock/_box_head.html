@@ -1,7 +1,7 @@
-{# Шапка операции с коробкой на телефоне: что за коробка и сколько в ней. #}
-<p class="text-break mb-3">
-  <span class="fs-5 fw-semibold">{{ box.item.name }}</span><br>
-  <span class="small text-body-secondary">
-    <span class="font-monospace">{{ box.code }}</span> · {{ box.location.full_name }} · в коробке <strong>{{ box.quantity }} шт.</strong>
-  </span>
-</p>
+{# Шапка операции с коробкой: что за коробка и сколько в ней. #}
+<div class="px-card mt-4">
+  <p class="text-[17px] font-semibold break-words">{{ box.item.name }}</p>
+  <p class="mt-1 text-[13px] break-words text-ink-soft">
+    <span class="px-code">{{ box.code }}</span> · {{ box.location.full_name }} · в коробке <span class="font-semibold text-ink">{{ box.quantity }} шт.</span>
+  </p>
+</div>

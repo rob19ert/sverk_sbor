@@ -1,46 +1,49 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load static %}
 {% block title %}Сканировать{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <h1 class="h4 mb-2">Сканировать коробку</h1>
+<div class="mx-auto max-w-xl">
+  <section class="px-window px-window-solid">
+    <h1>Сканировать</h1>
+    <p class="px-subtitle">Коробка по QR-коду</p>
 
     {% if not query %}
-      <div id="scanner" class="mb-2"
+      <div id="scanner" class="mt-4"
            data-portal-url="{{ portal_url }}" data-code-length="{{ code_length }}" data-code-alphabet="{{ code_alphabet }}">
-        <div id="scan-video" class="rounded overflow-hidden bg-dark" style="min-height: 240px"></div>
-        <p id="scan-hint" class="small text-body-secondary mt-2 mb-0">Наведите камеру на QR-код на этикетке коробки.</p>
+        <div id="scan-video" class="min-h-60 overflow-hidden border border-card-line bg-black"></div>
+        <p id="scan-hint" class="mt-2 text-[14px] text-ink-soft">Наведите камеру на QR-код на этикетке коробки.</p>
       </div>
-      <div id="scan-message" class="alert d-none" role="status"></div>
-      <noscript><div class="alert alert-warning">Сканер работает только с включённым JavaScript. Введите код коробки ниже.</div></noscript>
+      <div id="scan-message" class="px-message mt-3" role="status" hidden></div>
+      <noscript><div class="px-message px-message-warning mt-3">Сканер работает только с включённым JavaScript. Введите код коробки ниже.</div></noscript>
     {% endif %}
 
-    <form method="get" class="card card-body shadow-sm mt-3">
-      <label class="form-label fw-semibold" for="scan-q">Код коробки или название / место</label>
-      <div class="input-group input-group-lg">
-        <input type="search" name="q" id="scan-q" class="form-control" value="{{ query }}" maxlength="100"
-               autocomplete="off" autocapitalize="characters" placeholder="Например: K7MX4PQA или резистор 10к">
-        <button type="submit" class="btn btn-primary">Найти</button>
+    <form method="get" class="mt-5">
+      <div class="px-field">
+        <label for="scan-q">Код коробки или название / место</label>
+        <div class="flex gap-2">
+          <input type="search" name="q" id="scan-q" class="min-w-0 flex-1 text-[17px]" value="{{ query }}" maxlength="100"
+                 autocomplete="off" autocapitalize="characters" placeholder="Например: K7MX4PQA или резистор 10к" aria-describedby="scan-q-help">
+          <button type="submit" class="px-btn px-btn-primary">Найти</button>
+        </div>
+        <p class="px-help" id="scan-q-help">Код из 8 знаков напечатан под QR-кодом на этикетке.</p>
       </div>
-      <div class="form-text">Код из 8 знаков напечатан под QR-кодом на этикетке.</div>
     </form>
 
     {% if query %}
-      <h2 class="h6 mt-3">Найдено{% if boxes|length == 30 %} (первые 30){% endif %}:</h2>
-      <div class="list-group shadow-sm">
+      <h2 class="mt-5 mb-2 text-[15px]">Найдено{% if boxes|length == 30 %} (первые 30){% endif %}:</h2>
+      <div class="grid gap-1">
         {% for box in boxes %}
-          <a class="list-group-item list-group-item-action py-3" href="{{ box.get_absolute_url }}">
-            <div class="fw-semibold text-break">{{ box.item.name }}</div>
-            <div class="small text-body-secondary text-break"><span class="font-monospace">{{ box.code }}</span> · {{ box.location.full_name }} · {{ box.quantity }} шт.</div>
+          <a class="px-card py-3" href="{{ box.get_absolute_url }}">
+            <span class="block font-semibold break-words">{{ box.item.name }}</span>
+            <span class="mt-0.5 block text-[13px] break-words text-ink-soft"><span class="px-code">{{ box.code }}</span> · {{ box.location.full_name }} · <span class="text-accent">{{ box.quantity }} шт.</span></span>
           </a>
         {% empty %}
-          <div class="list-group-item text-body-secondary">Ничего не найдено. Проверьте код или попробуйте часть названия.</div>
+          <p class="px-card text-ink-soft">Ничего не найдено. Проверьте код или попробуйте часть названия.</p>
         {% endfor %}
       </div>
-      <a class="btn btn-outline-primary w-100 mt-3" href="{% url 'scan' %}">Открыть камеру снова</a>
+      <a class="px-btn mt-4 w-full" href="{% url 'scan' %}">Открыть камеру снова</a>
     {% endif %}
-  </div>
+  </section>
 </div>
 {% endblock %}
 {% block extra_js %}

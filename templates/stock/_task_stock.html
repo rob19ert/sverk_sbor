@@ -1,35 +1,32 @@
 {% load people %}
 {# Блок «Взято со склада» на странице задачи (тег {% task_stock task %}). #}
 {% if issues or can_take %}
-<div class="card shadow-sm mb-3">
-  <div class="card-body">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-      <h2 class="h5 mb-0">Взято со склада</h2>
-      {% if can_take %}<a class="btn btn-sm btn-outline-primary" href="{% url 'scan' %}">Сканировать коробку</a>{% endif %}
-    </div>
-    {% if issues %}
-      <ul class="list-group list-group-flush">
-        {% for op in issues %}
-          <li class="list-group-item px-0 py-2">
-            <div class="d-flex flex-wrap justify-content-between gap-2">
-              <div class="text-break">
-                <span class="fw-semibold">{{ op.box.item.name }}</span> — {{ op.taken }} шт.
-                {% if op.back %}<span class="small text-body-secondary">(вернули {{ op.back }})</span>{% endif %}<br>
-                <span class="small">
-                  <span class="badge {% if op.confirmation == 'pending' %}text-bg-warning{% elif op.confirmation == 'rejected' %}text-bg-danger{% else %}text-bg-success{% endif %}">{{ op.get_confirmation_display }}</span>
-                  <span class="text-body-secondary">{{ op.created_by|person }}, {{ op.created_at|date:"SHORT_DATE_FORMAT" }} · <a href="{{ op.box.get_absolute_url }}" class="font-monospace">{{ op.box.code }}</a></span>
-                </span>
-              </div>
-              {% if can_return and op.left > 0 and op.confirmation != "rejected" %}
-                <a class="btn btn-outline-secondary align-self-center" href="{% url 'stock_op_return' op.pk %}">Вернуть на склад</a>
-              {% endif %}
-            </div>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p class="small text-body-secondary mb-0">Пока ничего не взято. Отсканируйте коробку и нажмите «Взять под задачу».</p>
-    {% endif %}
+<section class="px-window px-window-solid mt-6" aria-labelledby="task-stock-title">
+  <div class="px-head">
+    <h2 id="task-stock-title">Взято со склада</h2>
+    {% if can_take %}<a class="px-btn px-btn-sm" href="{% url 'scan' %}">Сканировать коробку</a>{% endif %}
   </div>
-</div>
+  {% if issues %}
+    <ul class="mt-4 grid gap-2">
+      {% for op in issues %}
+        <li class="px-card flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="break-words"><span class="font-semibold">{{ op.box.item.name }}</span> — {{ op.taken }} шт.
+              {% if op.back %}<span class="text-[13px] text-ink-soft">(вернули {{ op.back }})</span>{% endif %}
+            </div>
+            <div class="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
+              <span class="px-chip{% if op.confirmation == 'pending' or op.confirmation == 'rejected' %} px-chip-alert{% endif %}">{{ op.get_confirmation_display }}</span>
+              <span>{{ op.created_by|person }}, {{ op.created_at|date:"SHORT_DATE_FORMAT" }} · <a href="{{ op.box.get_absolute_url }}" class="px-code">{{ op.box.code }}</a></span>
+            </div>
+          </div>
+          {% if can_return and op.left > 0 and op.confirmation != "rejected" %}
+            <a class="px-btn px-btn-sm" href="{% url 'stock_op_return' op.pk %}">Вернуть на склад</a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="mt-3 text-[14px] text-ink-soft">Пока ничего не взято. Отсканируйте коробку и нажмите «Взять под задачу».</p>
+  {% endif %}
+</section>
 {% endif %}

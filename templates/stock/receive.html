@@ -1,39 +1,39 @@
-{% extends "base_legacy.html" %}
-{% load static crispy_forms_tags %}
+{% extends "base.html" %}
+{% load static %}
 {% block title %}Приход{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <h1 class="h3 mb-1">Приход в новую коробку</h1>
-    <p class="small text-body-secondary mb-3">Чтобы пополнить пустую коробку, откройте её страницу и нажмите «Пополнить» — QR-код останется прежним.</p>
-    <form method="post" class="card card-body shadow-sm" novalidate>
+<div class="mx-auto max-w-2xl">
+  <a class="px-back" href="{% url 'warehouse' %}">← Склад</a>
+  <section class="px-window px-window-solid mt-2">
+    <h1>Приход</h1>
+    <p class="px-subtitle">В новую коробку</p>
+    <p class="mt-3 text-[14px] text-ink-soft">Чтобы пополнить пустую коробку, откройте её страницу и нажмите «Пополнить» — QR-код останется прежним.</p>
+    <form method="post" class="mt-5" novalidate>
       {% csrf_token %}
-      {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
-
-      {# Позиция: поиск по наименованию, выбранная позиция пишется в скрытое поле. #}
-      <div class="mb-3">
-        <label class="form-label" for="pick-q">Позиция <span class="text-danger">*</span></label>
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <span id="pick-name" class="fw-semibold text-break" data-empty="не выбрана">{{ form.item_label|default:"не выбрана" }}</span>
+      {% for error in form.non_field_errors %}<div class="px-message px-message-error mb-4" role="alert">{{ error }}</div>{% endfor %}
+      <div class="grid gap-4">
+        {# Позиция: поиск по наименованию, выбранная позиция пишется в скрытое поле. #}
+        <div class="px-field{% if form.item.errors %} px-field-invalid{% endif %}">
+          <label for="pick-q">Позиция *</label>
+          <p id="pick-name" class="font-semibold break-words" data-empty="не выбрана">{{ form.item_label|default:"не выбрана" }}</p>
+          {{ form.item }}
+          <input type="search" id="pick-q" name="pick_q" autocomplete="off" data-pick-search
+                 placeholder="Начните вводить наименование…"
+                 hx-get="{% url 'stock_item_pick' %}" hx-target="#pick-results"
+                 hx-trigger="input changed delay:300ms, search">
+          <div id="pick-results" class="grid gap-1"></div>
+          <p class="px-help">Компоненты и платы. Позицию, снятую с производства, тоже можно положить.</p>
+          {% for error in form.item.errors %}<p class="px-error">{{ error }}</p>{% endfor %}
         </div>
-        {{ form.item }}
-        <input type="search" id="pick-q" name="pick_q" class="form-control" autocomplete="off" data-pick-search
-               placeholder="Начните вводить наименование…"
-               hx-get="{% url 'stock_item_pick' %}" hx-target="#pick-results"
-               hx-trigger="input changed delay:300ms, search">
-        <div id="pick-results" class="list-group mt-1"></div>
-        <div class="form-text">Компоненты и платы. Позицию, снятую с производства, тоже можно положить.</div>
-        {% for error in form.item.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        {% include "ui/field.html" with field=form.location %}
+        {% include "ui/field.html" with field=form.quantity %}
       </div>
-
-      {{ form.location|as_crispy_field }}
-      {{ form.quantity|as_crispy_field }}
-      <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">Оформить приход</button>
-        <a href="{% url 'warehouse' %}" class="btn btn-outline-secondary">Отмена</a>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="submit" class="px-btn px-btn-primary">Оформить приход</button>
+        <a href="{% url 'warehouse' %}" class="px-btn">Отмена</a>
       </div>
     </form>
-  </div>
+  </section>
 </div>
 {% endblock %}
 {% block extra_js %}<script src="{% static 'js/stock.js' %}"></script>{% endblock %}

@@ -12,8 +12,6 @@
   }
 
   document.addEventListener("change", function (e) {
-    // Галочки фильтров каталога сразу перезагружают страницу.
-    if (e.target.matches("[data-autosubmit]")) e.target.form.submit();
     syncShowIf();
   });
 

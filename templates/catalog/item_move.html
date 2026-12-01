@@ -1,19 +1,19 @@
-{% extends "base_legacy.html" %}
-{% load crispy_forms_tags %}
+{% extends "base.html" %}
 {% block title %}Переместить: {{ item.name }}{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <h1 class="h3 mb-1 text-break">Переместить в другую категорию</h1>
-    <p class="text-body-secondary mb-3 text-break">{{ item.name }}</p>
-    <form method="post" class="card card-body shadow-sm">
+<div class="mx-auto max-w-2xl">
+  <a class="px-back" href="{% url 'item_detail' item.pk %}">← Позиция</a>
+  <section class="px-window px-window-solid mt-2">
+    <h1>Переместить в другую категорию</h1>
+    <p class="mt-2 font-semibold break-words">{{ item.name }}</p>
+    <form method="post" class="mt-5">
       {% csrf_token %}
-      {{ form|crispy }}
-      <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">Переместить</button>
-        <a href="{% url 'item_detail' item.pk %}" class="btn btn-outline-secondary">Отмена</a>
+      {% include "ui/form.html" with form=form %}
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="submit" class="px-btn px-btn-primary">Переместить</button>
+        <a href="{% url 'item_detail' item.pk %}" class="px-btn">Отмена</a>
       </div>
     </form>
-  </div>
+  </section>
 </div>
 {% endblock %}

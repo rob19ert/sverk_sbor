@@ -1,35 +1,31 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load static %}
 {% block title %}Взять под задачу{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <nav aria-label="Навигация" class="small mb-2"><a href="{{ box.get_absolute_url }}">← Коробка {{ box.code }}</a></nav>
-    <h1 class="h4 mb-1">Взять под задачу</h1>
+<div class="mx-auto max-w-xl">
+  <a class="px-back" href="{{ box.get_absolute_url }}">← Коробка {{ box.code }}</a>
+  <section class="px-window px-window-solid mt-2">
+    <h1>Взять под задачу</h1>
     {% include "stock/_box_head.html" %}
 
     {% if box.is_archived %}
-      <div class="alert alert-warning">Коробка в архиве — из неё брать нельзя.</div>
+      <div class="px-message px-message-warning mt-4">Коробка в архиве — из неё брать нельзя.</div>
     {% elif not box.quantity %}
-      <div class="alert alert-warning">Коробка пустая.</div>
+      <div class="px-message px-message-warning mt-4">Коробка пустая.</div>
     {% elif not has_tasks %}
-      <div class="alert alert-warning">У вас нет открытых задач. Брать со склада можно только под свою задачу.</div>
+      <div class="px-message px-message-warning mt-4">У вас нет открытых задач. Брать со склада можно только под свою задачу.</div>
     {% else %}
-      <form method="post" class="card card-body shadow-sm" data-once>
+      <form method="post" class="mt-5 grid gap-5" data-once>
         {% csrf_token %}
         {{ form.token }}
-        {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
-        {% for error in form.token.errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
-        <div class="mb-3">
-          <label class="form-label fw-semibold" for="{{ form.task.id_for_label }}">{{ form.task.label }}</label>
-          {{ form.task }}
-          {% for error in form.task.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
-        </div>
+        {% for error in form.non_field_errors %}<div class="px-message px-message-error" role="alert">{{ error }}</div>{% endfor %}
+        {% for error in form.token.errors %}<div class="px-message px-message-error" role="alert">{{ error }}</div>{% endfor %}
+        {% include "ui/field.html" with field=form.task %}
         {% include "stock/_stepper.html" with field=form.quantity %}
-        <button type="submit" class="btn btn-primary btn-lg w-100 py-3">Взять</button>
+        <button type="submit" class="px-btn px-btn-primary min-h-14 w-full text-[16px]">Взять</button>
       </form>
     {% endif %}
-  </div>
+  </section>
 </div>
 {% endblock %}
 {% block extra_js %}<script src="{% static 'js/stock.js' %}"></script>{% endblock %}
