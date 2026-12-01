@@ -32,5 +32,15 @@ services:
       db:
         condition: service_healthy
 
+  # Сборщик стилей Tailwind: следит за шаблонами и сам пересобирает
+  # static/css/app.css при каждом сохранении файла (обновите страницу в браузере).
+  tailwind:
+    build:
+      context: .
+      target: tailwind
+    command: tailwindcss -i static/css/src/app.css -o static/css/app.css --watch=always
+    volumes:
+      - .:/app
+
 volumes:
   pgdata:

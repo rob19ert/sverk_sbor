@@ -68,6 +68,34 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 Если `manage.ps1` недоступен, те же действия делаются напрямую, например:
 `docker compose exec web python manage.py migrate`.
 
+### На Mac (Терминал)
+
+`manage.ps1` — для Windows. На Mac те же действия — командами `docker compose` в папке проекта:
+
+| Команда | Что делает |
+|---|---|
+| `docker compose up -d --build` | Запустить базу, сайт и сборщик стилей |
+| `docker compose down` | Остановить (данные базы сохраняются) |
+| `docker compose logs -f web` | Логи сайта |
+| `docker compose logs -f tailwind` | Логи сборщика стилей |
+| `docker compose exec web python manage.py migrate` | Применить миграции |
+| `docker compose exec web python manage.py test` | Запустить тесты |
+| `docker compose exec web python manage.py check` | Проверить настройки |
+
+## Стили (Tailwind CSS)
+
+Оформление — на **Tailwind CSS v4**. Исходник стилей — `static/css/src/app.css`
+(темы, цвета, кнопки, окна — с комментариями). Готовый файл `static/css/app.css`
+собирает программа Tailwind; его не правят руками и не хранят в git.
+
+- **Разработка:** контейнер `tailwind` запускается вместе с сайтом и пересобирает стили
+  при каждом сохранении шаблона или `app.css` — достаточно обновить страницу в браузере.
+- **Сервер:** стили собираются один раз при сборке образа (`docker compose build`).
+- Программа Tailwind скачивается при сборке образа с GitHub; версия и контрольная сумма
+  записаны в `Dockerfile`. Обновлять — поменяв обе строки.
+- Витрина всех деталей дизайна — `/styleguide/` (только администратор).
+- Страницы, ещё не переведённые на новый дизайн, используют `templates/base_legacy.html` (Bootstrap).
+
 ## 4. Где смотреть логи
 
 - Сайт: `.\manage.ps1 logs` (или `docker compose logs -f web`).
@@ -88,8 +116,11 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ```
 config/          настройки Django (settings/base.py, dev.py, prod.py) и адреса страниц
-apps/            приложения портала: accounts, catalog, projects, tasks, warehouse, knowledge, core
+apps/            приложения портала: accounts, catalog, projects, tasks, stock, kb, core
 templates/       HTML-шаблоны (base.html — общий каркас страницы с меню)
-static/vendor/   Bootstrap и HTMX — хранятся локально, без интернета
+static/css/src/ исходник стилей Tailwind (app.css)
+static/fonts/    пиксельный шрифт Home Video (лицензия CC0)
+static/img/scenes/ иллюстрации тем: *-wide (ноутбук) и *-tall (телефон)
+static/vendor/   HTMX, сканер QR и (временно) Bootstrap — хранятся локально
 docs/TZ.md       техническое задание
 ```

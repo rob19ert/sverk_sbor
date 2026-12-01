@@ -1,0 +1,17 @@
+{% comment %}
+  Все поля формы в новом дизайне (замена {{ form|crispy }}).
+  Использование:  {% include "ui/form.html" with form=form %}
+  Отдельное поле: {% include "ui/field.html" with field=form.name %}
+  Тег <form>, {% csrf_token %} и кнопки пишутся в самой странице.
+{% endcomment %}
+{% if form.non_field_errors %}
+  <div class="px-message px-message-error mb-4" role="alert">
+    <div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+  </div>
+{% endif %}
+{% for field in form.hidden_fields %}{{ field }}{% for error in field.errors %}<p class="px-error">{{ field.label }}: {{ error }}</p>{% endfor %}{% endfor %}
+<div class="grid gap-4">
+  {% for field in form.visible_fields %}
+    {% include "ui/field.html" with field=field %}
+  {% endfor %}
+</div>

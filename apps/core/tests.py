@@ -44,3 +44,96 @@ class ProjectSetupTests(TestCase):
     def test_no_missing_migrations(self):
         """Все изменения моделей оформлены миграциями."""
         call_command("makemigrations", "--check", "--dry-run", stdout=StringIO())
+
+
+class ThemeTests(TestCase):
+    """Тема оформления выбирается по разделу (apps/core/themes.py)."""
+
+    def _theme(self, url):
+        from django.test import RequestFactory
+        from django.urls import resolve
+
+        from .themes import theme_for
+
+        request = RequestFactory().get(url)
+        request.resolver_match = resolve(url)
+        return theme_for(request)
+
+    def test_catalog_is_mail(self):
+        self.assertEqual(self._theme(reverse("catalog")), "mail")
+
+    def test_stock_scan_and_box_are_night(self):
+        self.assertEqual(self._theme(reverse("warehouse")), "night")
+        self.assertEqual(self._theme(reverse("scan")), "night")
+        self.assertEqual(self._theme(reverse("box_detail", args=["ABCDEFGH"])), "night")
+
+    def test_other_sections_are_workshop(self):
+        for name in ["home", "tasks", "projects", "knowledge", "staff_list", "portal_settings"]:
+            with self.subTest(section=name):
+                self.assertEqual(self._theme(reverse(name)), "workshop")
+
+    def test_unknown_page_falls_back_to_default(self):
+        from django.test import RequestFactory
+
+        from .themes import DEFAULT_THEME, theme_for
+
+        self.assertEqual(theme_for(RequestFactory().get("/nope/")), DEFAULT_THEME)
+
+
+class StyleguideTests(TestCase):
+    """Витрина оформления /styleguide/ — только администратору."""
+
+    def _user(self, username, roles=()):
+        from django.contrib.auth.models import Group
+
+        user = get_user_model().objects.create_user(username, password="pass-12345")
+        user.groups.set(Group.objects.filter(name__in=roles))
+        return user
+
+    def test_requires_login(self):
+        response = self.client.get(reverse("styleguide"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("login"), response["Location"])
+
+    def test_forbidden_for_assembler_and_manager(self):
+        from .permissions import ASSEMBLER, MANAGER
+
+        for role in (ASSEMBLER, MANAGER):
+            with self.subTest(role=role):
+                self.client.force_login(self._user(f"u-{role}", [role]))
+                self.assertEqual(self.client.get(reverse("styleguide")).status_code, 403)
+
+    def test_admin_sees_page_in_chosen_theme(self):
+        from .permissions import ADMIN
+
+        self.client.force_login(self._user("boss", [ADMIN]))
+        response = self.client.get(reverse("styleguide"), {"theme": "night"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-theme="night"')
+        self.assertContains(response, "css/app.css")
+        self.assertNotContains(response, "bootstrap.min.css")
+
+    def test_unknown_theme_falls_back_to_default(self):
+        from .permissions import ADMIN
+
+        self.client.force_login(self._user("boss", [ADMIN]))
+        response = self.client.get(reverse("styleguide"), {"theme": "<script>"})
+        self.assertContains(response, 'data-theme="workshop"')
+
+    def test_demo_form_shows_errors_without_saving(self):
+        from .permissions import ADMIN
+
+        self.client.force_login(self._user("boss", [ADMIN]))
+        response = self.client.post(reverse("styleguide"), {})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "px-field-invalid")
+
+
+class LegacyPagesTests(TestCase):
+    """Пока страница не переведена на новый дизайн, она открывается в старом каркасе (Bootstrap)."""
+
+    def test_old_pages_still_use_bootstrap_frame(self):
+        user = get_user_model().objects.create_user("tester", password="pass-12345")
+        self.client.force_login(user)
+        response = self.client.get(reverse("tasks"))
+        self.assertContains(response, "bootstrap.min.css")

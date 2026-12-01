@@ -1,0 +1,5 @@
+Шрифт Home Video (HomeVideo-Regular), версия 0.80.
+Автор: GGBotNet — https://ggbot.net
+Лицензия: Creative Commons Zero v1.0 Universal (CC0, общественное достояние)
+https://creativecommons.org/publicdomain/zero/1.0/
+Файл переведён из OTF в WOFF2 (сжатый формат для сайтов), начертания не менялись.

@@ -12,6 +12,7 @@ from .forms import PortalSettingsForm
 from .models import Comment, PortalSettings
 from .permissions import admin_required, manager_required
 from .signals import comment_added
+from .themes import DEFAULT_THEME, THEMES
 
 
 def home(request):
@@ -38,6 +39,47 @@ def portal_settings(request):
         messages.success(request, "Настройки сохранены.")
         return redirect("portal_settings")
     return render(request, "core/settings.html", {"form": form})
+
+
+@admin_required
+def styleguide(request):
+    """Витрина оформления: все детали дизайна в одной из тем (?theme=...).
+
+    Служебная страница для проверки дизайна — только администратору.
+    """
+    from django import forms
+
+    theme = request.GET.get("theme")
+    if theme not in THEMES:
+        theme = DEFAULT_THEME
+
+    class DemoForm(forms.Form):
+        title = forms.CharField(label="Название задачи", help_text="Коротко, что сделать.")
+        part = forms.CharField(label="Партномер", initial="STM32F103c8t6", required=False)
+        value = forms.CharField(label="Номинал", initial="10 mΩ ±1%", required=False)
+        project = forms.ChoiceField(label="Проект", choices=[("", "— выберите —"), ("1", "БП-24"), ("2", "ЩУ-04")])
+        deadline = forms.DateField(label="Срок", widget=forms.DateInput(attrs={"type": "date"}))
+        note = forms.CharField(label="Комментарий", widget=forms.Textarea(attrs={"rows": 3}), required=False)
+        urgent = forms.BooleanField(label="Срочно", required=False)
+        photo = forms.ImageField(label="Фото", required=False)
+
+    # Пустую отправку тоже проверяем: витрина показывает, как выглядят ошибки. Ничего не сохраняется.
+    form = DemoForm(request.POST if request.method == "POST" else None)
+    if form.is_bound:
+        form.is_valid()
+    return render(request, "core/styleguide.html", {
+        "theme": theme,
+        "themes": THEMES,
+        "form": form,
+        "demo_rows": [
+            {"title": "Собрать блок питания", "code": "СБ-148", "project": "БП-24", "who": "А. Лебедева",
+             "status": "В работе", "due": "27.11.2026", "overdue": True},
+            {"title": "Проверить жгут проводов", "code": "СБ-151", "project": "ЩУ-04", "who": "И. Соколов",
+             "status": "На проверке", "due": "28.11.2026", "overdue": False},
+            {"title": "Подготовить корпус", "code": "СБ-156", "project": "Стенд Т-12", "who": "М. Волкова",
+             "status": "К сборке", "due": "30.11.2026", "overdue": False},
+        ],
+    })
 
 
 def media(request, path):

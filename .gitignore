@@ -25,6 +25,9 @@ __pycache__/
 .venv/
 venv/
 
+# Готовые стили — собираются программой Tailwind из static/css/src/app.css
+/static/css/app.css
+
 # Django
 /media/
 /private/

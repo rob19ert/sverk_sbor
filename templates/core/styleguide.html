@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Витрина оформления{% endblock %}
+{% block content %}
+
+{# Переключатель темы. #}
+<nav class="px-tabs mb-6" aria-label="Темы">
+  {% for key, label in themes.items %}
+    <a class="px-tab" href="?theme={{ key }}"{% if key == theme %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{# ---------- Шапка раздела: заголовок + главное действие (как в макете) ---------- #}
+<section class="px-window mb-8">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1>Задачи</h1>
+      <p class="mt-1 font-pixel text-[14px] text-ink-soft md:text-[16px]">Витрина всех деталей дизайна</p>
+    </div>
+    <a href="#" class="px-btn px-btn-primary">+ Новая задача</a>
+  </div>
+
+  {# Фильтры — обычные выпадающие списки в виде маленьких кнопок. #}
+  <form class="mt-5 flex flex-wrap gap-2" method="get">
+    <input type="hidden" name="theme" value="{{ theme }}">
+    <label class="sr-only" for="f-status">Статус</label>
+    <select id="f-status" class="px-select"><option>Открытые</option><option>Все</option><option>Закрытые</option></select>
+    <label class="sr-only" for="f-project">Проект</label>
+    <select id="f-project" class="px-select"><option>Все проекты</option><option>БП-24</option></select>
+    <label class="sr-only" for="f-who">Исполнитель</label>
+    <select id="f-who" class="px-select"><option>Исполнитель</option><option>А. Лебедева</option></select>
+  </form>
+
+  {# Ноутбук — таблица. #}
+  <div class="px-table-wrap mt-4 hidden md:block">
+    <table class="px-table">
+      <thead><tr><th>Задача</th><th>Проект</th><th>Исполнитель</th><th>Статус</th><th>Срок ↑</th></tr></thead>
+      <tbody>
+        {% for row in demo_rows %}
+        <tr>
+          <td><a href="#" class="font-pixel text-[15px]">{{ row.title }}</a><div class="font-pixel text-[12px] text-ink-soft">{{ row.code }}</div></td>
+          <td class="font-pixel text-[13px]">{{ row.project }}</td>
+          <td class="font-pixel text-[13px]">{{ row.who }}</td>
+          <td><span class="px-chip">{{ row.status }}</span></td>
+          <td class="font-pixel text-[13px] whitespace-nowrap">{{ row.due }}{% if row.overdue %}<div class="text-[11px] text-alert">Просрочено</div>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# Телефон — карточки в три строки. #}
+  <div class="mt-4 grid gap-1 md:hidden">
+    {% for row in demo_rows %}
+      <a href="#" class="px-card">
+        <div class="font-pixel text-[15px]">{{ row.title }}</div>
+        <div class="mt-1 font-pixel text-[12px] text-ink-soft">{{ row.code }} · {{ row.project }} · {{ row.who }}</div>
+        <div class="mt-1 flex justify-between font-pixel text-[12px]">
+          <span>{{ row.status }} · {{ row.due }}</span>
+          {% if row.overdue %}<span class="text-[11px] text-alert">Просрочено</span>{% endif %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+
+  <p class="mt-4 font-pixel text-[13px] text-alert">Просрочена 1 задача</p>
+</section>
+
+<div class="grid gap-8 lg:grid-cols-2">
+
+  {# ---------- Кнопки ---------- #}
+  <section class="px-window">
+    <h2 class="mb-4">Кнопки</h2>
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="button" class="px-btn px-btn-primary">Сохранить</button>
+      <button type="button" class="px-btn">Отмена</button>
+      <button type="button" class="px-btn px-btn-danger">Заблокировать</button>
+      <button type="button" class="px-btn" disabled>Недоступно</button>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <button type="button" class="px-btn px-btn-sm px-btn-primary">+ Позиция</button>
+      <button type="button" class="px-btn px-btn-sm">Изменить</button>
+      <button type="button" class="px-btn px-btn-sm px-btn-danger">В архив</button>
+      <button type="button" class="px-btn-ghost">Показать ещё</button>
+    </div>
+  </section>
+
+  {# ---------- Вкладки, статусы, счётчик ---------- #}
+  <section class="px-window">
+    <h2 class="mb-4">Вкладки и статусы</h2>
+    <nav class="px-tabs" aria-label="Пример вкладок">
+      <a class="px-tab" href="#" aria-current="page">Коробки</a>
+      <a class="px-tab" href="#">Журнал операций</a>
+      <a class="px-tab" href="#">Места хранения</a>
+    </nav>
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <span class="px-chip">В работе</span>
+      <span class="px-chip">На проверке</span>
+      <span class="px-chip">В наличии</span>
+      <span class="px-chip px-chip-alert">Мало</span>
+      <span class="px-chip px-chip-alert">Просрочено</span>
+      <span class="font-pixel text-[13px] text-ink">Склад <span class="px-badge">3</span></span>
+    </div>
+  </section>
+
+  {# ---------- Шрифты: интерфейс и данные ---------- #}
+  <section class="px-window">
+    <h2 class="mb-4">Шрифты</h2>
+    <p class="px-label">Пиксельный — интерфейс</p>
+    <p class="font-pixel text-[15px]">Резистор 10 mΩ · STM32F103c8t6</p>
+    <p class="mt-1 text-[13px] text-ink-soft">↑ строчные стали заглавными, Ω пропал — поэтому данные набираем иначе:</p>
+
+    <p class="px-label mt-4">Обычный — данные</p>
+    <p>Резистор 10 mΩ ±1% и 10 MΩ · конденсатор 100 µF / 16 V · 0,25 W · ≤ 85 °C</p>
+
+    <p class="px-label mt-4">Моноширинный — партномера и коды</p>
+    <p class="px-code">STM32F103c8t6 · GRM188R71C104KA01D · BX-0417</p>
+
+    <p class="px-label mt-4">Ссылка и второстепенный текст</p>
+    <p><a href="#">Открыть позицию</a> <span class="text-ink-soft">· изменено 01.12.2026 14:05</span></p>
+  </section>
+
+  {# ---------- Сообщения ---------- #}
+  <section class="px-window">
+    <h2 class="mb-4">Сообщения</h2>
+    <div class="grid gap-2">
+      <div class="px-message px-message-success js-dismissible"><div class="flex-1">Задача сохранена.</div><button type="button" class="cursor-pointer font-pixel text-[16px] leading-none text-ink-soft" data-dismiss aria-label="Закрыть">×</button></div>
+      <div class="px-message px-message-info js-dismissible"><div class="flex-1">Списание ждёт подтверждения руководителя.</div><button type="button" class="cursor-pointer font-pixel text-[16px] leading-none text-ink-soft" data-dismiss aria-label="Закрыть">×</button></div>
+      <div class="px-message px-message-warning js-dismissible"><div class="flex-1">Позиция снята с производства — есть замена.</div><button type="button" class="cursor-pointer font-pixel text-[16px] leading-none text-ink-soft" data-dismiss aria-label="Закрыть">×</button></div>
+      <div class="px-message px-message-error js-dismissible"><div class="flex-1">В коробке только 8 шт., нельзя списать 10.</div><button type="button" class="cursor-pointer font-pixel text-[16px] leading-none text-ink-soft" data-dismiss aria-label="Закрыть">×</button></div>
+    </div>
+  </section>
+
+  {# ---------- Форма ---------- #}
+  <section class="px-window">
+    <h2 class="mb-4">Форма</h2>
+    <form method="post" enctype="multipart/form-data" action="?theme={{ theme }}" novalidate>
+      {% csrf_token %}
+      {% include "ui/form.html" with form=form %}
+      <div class="mt-5 flex flex-wrap gap-3">
+        <button type="submit" class="px-btn px-btn-primary">Проверить ошибки</button>
+        <a href="?theme={{ theme }}" class="px-btn-ghost">Сбросить</a>
+      </div>
+    </form>
+  </section>
+
+  {# ---------- Окна и раскрывающиеся блоки ---------- #}
+  <section class="px-window">
+    <h2 class="mb-4">Окна и блоки</h2>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" class="px-btn" data-dialog-open="demo-dialog">Открыть окно</button>
+      <button type="button" class="px-btn" data-toggle="demo-more" aria-expanded="false" aria-controls="demo-more">Показать подробности</button>
+    </div>
+    <div id="demo-more" class="px-card mt-4" hidden>
+      Скрытый блок: например, история изменений или форма «Сообщить о расхождении».
+    </div>
+
+    <h3 class="mt-6 mb-2">Пустой список</h3>
+    <p class="px-card text-ink-soft">Задач пока нет.</p>
+
+    <h3 class="mt-6 mb-2">Плотное окно (длинные страницы)</h3>
+    <div class="px-window px-window-solid">Фон плотнее — длинные таблицы и формы читаются лучше.</div>
+  </section>
+</div>
+
+<dialog id="demo-dialog" class="px-dialog" aria-labelledby="demo-dialog-title">
+  <div class="px-window">
+    <h2 id="demo-dialog-title" class="mb-3">Списать со склада</h2>
+    <p class="mb-4">Так выглядят окна подтверждения. Закрыть — кнопкой, клавишей Esc или нажатием на фон.</p>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" class="px-btn px-btn-primary" data-dialog-close>Списать</button>
+      <button type="button" class="px-btn" data-dialog-close>Отмена</button>
+    </div>
+  </div>
+</dialog>
+{% endblock %}

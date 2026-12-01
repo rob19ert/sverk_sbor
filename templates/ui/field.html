@@ -1,0 +1,20 @@
+{% comment %}
+  Одно поле формы: подпись, поле, подсказка, ошибки.
+  {% include "ui/field.html" with field=form.title %}
+{% endcomment %}
+{% with widget=field.field.widget.input_type %}
+<div class="px-field{% if field.errors %} px-field-invalid{% endif %}">
+  {% if widget == "checkbox" and not field.field.widget.allow_multiple_selected %}
+    <label for="{{ field.id_for_label }}" class="flex cursor-pointer items-center gap-2">
+      {{ field }}<span>{{ field.label }}{% if field.field.required %} *{% endif %}</span>
+    </label>
+  {% else %}
+    {% if field.label %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+    {% endif %}
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<p class="px-help" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</p>{% endif %}
+  {% for error in field.errors %}<p class="px-error">{{ error }}</p>{% endfor %}
+</div>
+{% endwith %}

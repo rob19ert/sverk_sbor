@@ -1,0 +1,560 @@
+/*
+  Стили портала на Tailwind CSS v4 — ИСХОДНИК.
+  Готовый файл static/css/app.css собирает программа tailwindcss (контейнер «tailwind»
+  в docker-compose или сборка образа). Готовый файл не правим руками и не храним в git.
+
+  Устройство:
+  1. Темы — наборы цветов (переменные --t-*). Тема выбирается атрибутом data-theme на <html>
+     (apps/core/themes.py). Новая тема = новый блок [data-theme="..."] ниже + строка в themes.py.
+  2. @theme — превращает переменные тем в классы Tailwind: bg-win, text-ink, border-line …
+  3. @layer base — вид обычных тегов (заголовки, поля форм, таблицы), чтобы шаблоны были короче.
+  4. @layer components — готовые детали дизайна: окно, кнопки, статусы, карточки, меню.
+
+  Два шрифта:
+  - font-pixel (Home Video) — интерфейс: меню, заголовки, кнопки, подписи, статусы.
+  - font-sans (системный) — ДАННЫЕ: наименования, партномера, номиналы, описания, комментарии.
+    В Home Video нет строчных букв (mΩ и MΩ выглядят одинаково) и символов Ω μ ≤ ≥ ².
+*/
+
+@import "tailwindcss" source(none);
+
+/* Где Tailwind ищет имена классов. Пути — от этого файла. */
+@source "../../../templates";
+@source "../../../apps";
+@source "../../js";
+
+@font-face {
+  font-family: "Home Video";
+  src: url("../fonts/HomeVideo-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------------------
+   1. ТЕМЫ. Цвета взяты из макета Figma.
+   --------------------------------------------------------------------------- */
+
+/* «Мастерская у окна» — тёплая коричневая. Тема по умолчанию. */
+:root,
+[data-theme="workshop"] {
+  --t-page: #3a2519;                          /* цвет под картинкой, пока она грузится */
+  --t-scene-wide: url("../img/scenes/workshop-wide.webp");
+  --t-scene-tall: url("../img/scenes/workshop-tall.webp");
+
+  --t-nav: rgb(56 39 33 / 0.96);              /* верхняя и нижняя панели меню */
+  --t-nav-line: rgb(248 218 188 / 0.7);
+  --t-nav-text: #fff2da;
+  --t-nav-active: #ffcf88;
+
+  --t-win-base: rgb(35 21 17 / 0.68);         /* окно: нижний слой (сдвинут вправо-вниз) */
+  --t-win-solid: rgb(35 21 17 / 0.9);         /* окно на длинных страницах */
+  --t-win: rgb(80 51 37 / 0.2);               /* окно: верхний слой */
+  --t-win-line: rgb(248 218 188 / 0.8);       /* рамка окна */
+  --t-win-line-w: 1px;
+
+  --t-ink: #fff2d9;                           /* основной текст */
+  --t-ink-soft: #f7ddc0;                      /* второстепенный текст */
+  --t-alert: #ffd09d;                         /* «Просрочено», ошибки */
+  --t-accent: #ffcf88;                        /* выделенные числа, ссылки */
+  --t-line: rgb(248 218 188 / 0.62);          /* разделители */
+
+  --t-head: rgb(249 228 189 / 0.86);          /* шапка таблицы */
+  --t-head-ink: #302118;
+  --t-chip: rgb(105 72 51 / 0.92);            /* плашка статуса */
+  --t-card: rgb(80 51 37 / 0.19);             /* карточка в списке (телефон) */
+  --t-card-line: rgb(248 218 188 / 0.65);
+  --t-field: rgb(105 72 51 / 0.56);           /* поле ввода */
+  --t-field-line: rgb(248 218 188 / 0.6);
+
+  --t-btn2: #f0d4a4;                          /* второстепенная кнопка: лицевая сторона */
+  --t-btn2-edge: #a47f56;                     /* … ребро */
+  --t-btn2-ink: #302118;
+  --t-outline: #302118;                       /* тёмный контур кнопок */
+  --t-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1H7v1H6v1H5v1H3V3H2V2H1V1H0z' fill='%23302118'/%3E%3C/svg%3E");
+
+  color-scheme: dark;
+}
+
+/* «Почта смены» — светлая сиреневая, бумага. Каталог. */
+[data-theme="mail"] {
+  --t-page: #f6eac9;
+  --t-scene-wide: url("../img/scenes/mail-wide.webp");
+  --t-scene-tall: url("../img/scenes/mail-tall.webp");
+
+  --t-nav: rgb(72 52 77 / 0.96);
+  --t-nav-line: rgb(130 95 130 / 0.7);
+  --t-nav-text: #fff2da;
+  --t-nav-active: #ffcf88;
+
+  --t-win-base: rgb(255 239 223 / 0.68);
+  --t-win-solid: rgb(255 243 232 / 0.92);
+  --t-win: rgb(243 222 236 / 0.2);
+  --t-win-line: rgb(130 95 130 / 0.8);
+  --t-win-line-w: 1px;
+
+  --t-ink: #2e2436;
+  --t-ink-soft: #44364e;
+  --t-alert: #782942;
+  --t-accent: #6b3f84;
+  --t-line: rgb(130 95 130 / 0.62);
+
+  --t-head: rgb(225 205 229 / 0.86);
+  --t-head-ink: #312638;
+  --t-chip: rgb(233 211 232 / 0.92);
+  --t-card: rgb(243 222 236 / 0.35);
+  --t-card-line: rgb(130 95 130 / 0.65);
+  --t-field: rgb(255 250 246 / 0.75);
+  --t-field-line: rgb(130 95 130 / 0.65);
+
+  --t-btn2: #ddc5e5;
+  --t-btn2-edge: #96789b;
+  --t-btn2-ink: #312638;
+  --t-outline: #312638;
+  --t-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1H7v1H6v1H5v1H3V3H2V2H1V1H0z' fill='%23312638'/%3E%3C/svg%3E");
+
+  color-scheme: light;
+}
+
+/* «Ночная смена» — тёмно-синяя. Склад. */
+[data-theme="night"] {
+  --t-page: #112134;
+  --t-scene-wide: url("../img/scenes/night-wide.webp");
+  --t-scene-tall: url("../img/scenes/night-tall.webp");
+
+  --t-nav: #1c3045;
+  --t-nav-line: #365168;
+  --t-nav-text: #ffffff;
+  --t-nav-active: #f4b467;
+
+  --t-win-base: rgb(7 15 23 / 0.5);
+  --t-win-solid: rgb(7 15 23 / 0.86);
+  --t-win: rgb(28 48 69 / 0.2);
+  --t-win-line: rgb(255 255 255 / 0.6);
+  --t-win-line-w: 2px;
+
+  --t-ink: #fff1d7;
+  --t-ink-soft: #b8c9d3;
+  --t-alert: #ffb08a;
+  --t-accent: #f4b467;
+  --t-line: #365168;
+
+  --t-head: rgb(255 255 255 / 0.73);
+  --t-head-ink: #111111;
+  --t-chip: #263f55;
+  --t-card: rgb(96 139 177 / 0.67);
+  --t-card-line: #365168;
+  --t-field: rgb(44 88 127 / 0.53);
+  --t-field-line: rgb(255 255 255 / 0.35);
+
+  --t-btn2: #608bb1;
+  --t-btn2-edge: #2c587f;
+  --t-btn2-ink: #fff1d7;
+  --t-outline: #000000;
+  --t-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1H7v1H6v1H5v1H3V3H2V2H1V1H0z' fill='%23fff1d7'/%3E%3C/svg%3E");
+
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------------------
+   2. Классы Tailwind из переменных тем: bg-win, text-ink, border-line и т.д.
+   --------------------------------------------------------------------------- */
+
+@theme inline {
+  --font-pixel: "Home Video", ui-monospace, monospace;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --color-page: var(--t-page);
+  --color-nav: var(--t-nav);
+  --color-nav-line: var(--t-nav-line);
+  --color-nav-text: var(--t-nav-text);
+  --color-nav-active: var(--t-nav-active);
+  --color-win: var(--t-win);
+  --color-win-base: var(--t-win-base);
+  --color-win-line: var(--t-win-line);
+  --color-ink: var(--t-ink);
+  --color-ink-soft: var(--t-ink-soft);
+  --color-alert: var(--t-alert);
+  --color-accent: var(--t-accent);
+  --color-line: var(--t-line);
+  --color-head: var(--t-head);
+  --color-head-ink: var(--t-head-ink);
+  --color-chip: var(--t-chip);
+  --color-card: var(--t-card);
+  --color-card-line: var(--t-card-line);
+  --color-field: var(--t-field);
+  --color-field-line: var(--t-field-line);
+
+  /* Общие для всех тем: главная кнопка и цвета сообщений. */
+  --color-primary: #f4b467;
+  --color-primary-edge: #d58e3a;
+  --color-primary-ink: #281c19;
+  --color-danger: #e8907e;
+  --color-danger-edge: #a9493c;
+  --color-ok: #8fc08a;
+  --color-warn: #f2c35c;
+  --color-info: #8fb3d6;
+}
+
+/* ---------------------------------------------------------------------------
+   3. Обычные теги.
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    background-color: var(--t-page);
+  }
+
+  body {
+    @apply min-h-dvh font-sans text-ink antialiased;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  /* Картинка-сцена стоит на месте, страница прокручивается поверх неё.
+     Отдельный слой, а не background-attachment: fixed — тот плохо работает на iPhone. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--t-page) var(--t-scene-wide) center / cover no-repeat;
+  }
+
+  @media (max-width: 767.98px) {
+    body::before {
+      background-image: var(--t-scene-tall);
+      background-position: center top;
+    }
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-pixel font-normal leading-tight text-ink;
+  }
+  h1 { font-size: 29px; }
+  h2 { font-size: 22px; }
+  h3 { font-size: 18px; }
+  h4, h5, h6 { font-size: 15px; }
+
+  @media (min-width: 768px) {
+    h1 { font-size: 46px; }
+    h2 { font-size: 25px; }
+  }
+
+  a {
+    @apply text-accent underline-offset-2 hover:underline;
+  }
+
+  label,
+  legend {
+    @apply font-pixel text-[12px] tracking-wide text-ink;
+  }
+
+  /* Поля ввода. Текст в полях — обычным шрифтом: там данные (номиналы, партномера). */
+  input:where(:not([type="checkbox"], [type="radio"], [type="file"], [type="submit"], [type="button"], [type="hidden"], [type="range"], [type="color"])),
+  select,
+  textarea {
+    @apply block w-full border bg-field px-3 py-2 font-sans text-[15px] text-ink;
+    border-color: var(--t-field-line);
+    border-radius: 0;
+    min-height: 40px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--t-ink-soft);
+    opacity: 0.75;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+  select option {
+    /* Выпадающий список рисует браузер: делаем его читаемым на любой теме. */
+    background: #fff;
+    color: #222;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply size-4 align-[-2px];
+    accent-color: var(--color-primary-edge);
+  }
+  input[type="file"] {
+    @apply block w-full font-sans text-[14px] text-ink;
+  }
+  input[type="file"]::file-selector-button {
+    @apply mr-3 cursor-pointer border px-3 py-1.5 font-pixel text-[12px];
+    background: var(--t-btn2);
+    color: var(--t-btn2-ink);
+    border-color: var(--t-outline);
+  }
+
+  table {
+    @apply w-full border-collapse;
+  }
+
+  hr {
+    border-color: var(--t-line);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  dialog {
+    @apply m-auto p-0 text-ink;
+    background: transparent;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   4. Детали дизайна. Применяются классом в шаблоне: <div class="px-window">.
+   --------------------------------------------------------------------------- */
+
+@layer components {
+  /* Окно с двойной рамкой: светлый верхний слой + нижний, сдвинутый на 5px вправо-вниз. */
+  .px-window {
+    position: relative;
+    isolation: isolate;
+    background: var(--t-win);
+    border: var(--t-win-line-w) solid var(--t-win-line);
+    margin-right: 5px;
+    margin-bottom: 5px;
+    padding: 16px;
+  }
+  .px-window::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--t-win-line-w) * -1);
+    left: calc(var(--t-win-line-w) * -1);
+    right: -6px;
+    bottom: -6px;
+    z-index: -1;
+    background: var(--t-win-base);
+    border: var(--t-win-line-w) solid var(--t-win-line);
+  }
+  @media (min-width: 768px) {
+    .px-window { padding: 20px; }
+  }
+  /* Для длинных страниц: фон плотнее, текст читается лучше. */
+  .px-window-solid::before {
+    background: var(--t-win-solid);
+  }
+
+  /* Кнопка «с ребром»: лицевая сторона и тёмное ребро справа-снизу. */
+  .px-btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 border font-pixel text-[14px] leading-none whitespace-nowrap no-underline select-none;
+    min-height: 44px;                         /* удобно попасть пальцем */
+    padding: 10px 21px 15px 16px;             /* справа и снизу +5px под ребро */
+    background: var(--t-btn2);
+    color: var(--t-btn2-ink);
+    border-color: var(--t-outline);
+    box-shadow: inset -5px -5px 0 0 var(--t-btn2-edge);
+    transition: transform 60ms, box-shadow 60ms;
+  }
+  .px-btn:hover {
+    text-decoration: none;
+    filter: brightness(1.06);
+  }
+  .px-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: inset -2px -2px 0 0 var(--t-btn2-edge);
+  }
+  .px-btn:disabled,
+  .px-btn[aria-disabled="true"] {
+    @apply pointer-events-none opacity-50;
+  }
+  .px-btn-primary {
+    background: var(--color-primary);
+    color: var(--color-primary-ink);
+    box-shadow: inset -5px -5px 0 0 var(--color-primary-edge);
+  }
+  .px-btn-primary:active {
+    box-shadow: inset -2px -2px 0 0 var(--color-primary-edge);
+  }
+  .px-btn-danger {
+    background: var(--color-danger);
+    color: var(--color-primary-ink);
+    box-shadow: inset -5px -5px 0 0 var(--color-danger-edge);
+  }
+  .px-btn-danger:active {
+    box-shadow: inset -2px -2px 0 0 var(--color-danger-edge);
+  }
+  /* Маленькая кнопка — фильтры, действия в строке таблицы. */
+  .px-btn-sm {
+    @apply text-[12px];
+    min-height: 32px;
+    padding: 7px 15px 10px 11px;
+    box-shadow: inset -4px -4px 0 0 var(--t-btn2-edge);
+  }
+  .px-btn-sm.px-btn-primary { box-shadow: inset -4px -4px 0 0 var(--color-primary-edge); }
+  .px-btn-sm.px-btn-danger { box-shadow: inset -4px -4px 0 0 var(--color-danger-edge); }
+  /* Кнопка-ссылка без рамки: «Отмена», «Показать ещё». */
+  .px-btn-ghost {
+    @apply inline-flex cursor-pointer items-center gap-1 font-pixel text-[13px] text-ink underline decoration-dotted underline-offset-4 hover:text-accent;
+    min-height: 44px;
+    background: none;
+    border: 0;
+  }
+
+  /* Фильтр-выпадашка, оформленный как маленькая кнопка («Открытые ▾»). */
+  .px-select {
+    @apply w-auto cursor-pointer font-pixel text-[12px];
+    min-height: 32px;
+    padding: 6px 30px 9px 11px;
+    appearance: none;
+    background: var(--t-btn2) var(--t-select-arrow) no-repeat right 15px center / 8px 5px;
+    color: var(--t-btn2-ink);
+    border: 1px solid var(--t-outline);
+    box-shadow: inset -4px -4px 0 0 var(--t-btn2-edge);
+  }
+
+  /* Плашка статуса («В работе», «Мало»). */
+  .px-chip {
+    @apply inline-block bg-chip px-2 py-1 font-pixel text-[12px] leading-none whitespace-nowrap text-ink;
+  }
+  .px-chip-alert {
+    color: var(--t-alert);
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+  }
+
+  /* Счётчик на пункте меню. */
+  .px-badge {
+    @apply inline-flex min-w-5 items-center justify-center px-1 font-sans text-[11px] leading-5 font-bold;
+    background: var(--color-primary);
+    color: var(--color-primary-ink);
+  }
+
+  /* Таблица: светлая шапка, прозрачные строки, тонкие разделители. */
+  .px-table-wrap {
+    @apply overflow-x-auto;
+    border: 1px solid var(--t-win-line);
+    background: var(--t-win);
+  }
+  .px-table th {
+    @apply bg-head px-3 py-2 text-left font-pixel text-[12px] font-normal whitespace-nowrap text-head-ink;
+  }
+  .px-table td {
+    @apply px-3 py-3 align-middle;
+    border-top: 1px solid var(--t-line);
+  }
+  .px-table tbody tr:first-child td {
+    border-top: 0;
+  }
+  .px-table tbody tr:hover td {
+    background: var(--t-card);
+  }
+  .px-table a {
+    @apply text-ink;
+  }
+
+  /* Карточка в списке — то, во что превращается строка таблицы на телефоне. */
+  .px-card {
+    @apply block border bg-card px-3 py-2.5 text-ink no-underline;
+    border-color: var(--t-card-line);
+  }
+  a.px-card:hover {
+    text-decoration: none;
+    filter: brightness(1.08);
+  }
+
+  /* Вкладки раздела («Коробки · Журнал · Места хранения»). */
+  .px-tabs {
+    @apply flex flex-wrap gap-2;
+  }
+  .px-tab {
+    @apply inline-flex items-center font-pixel text-[12px] text-ink no-underline;
+    min-height: 32px;
+    padding: 6px 14px 9px 12px;
+    border: 1px solid var(--t-win-line);
+    background: var(--t-card);
+  }
+  .px-tab:hover {
+    text-decoration: none;
+    border-color: var(--color-primary);
+  }
+  .px-tab[aria-current="page"] {
+    background: var(--t-btn2);
+    color: var(--t-btn2-ink);
+    border-color: var(--t-outline);
+    box-shadow: inset -4px -4px 0 0 var(--t-btn2-edge);
+  }
+
+  /* Сообщения («Сохранено», «Ошибка»): цветная полоса слева. */
+  .px-message {
+    @apply flex items-start gap-3 border-l-[6px] px-4 py-3 text-ink;
+    background: var(--t-win-solid);
+    border-left-color: var(--color-info);
+  }
+  .px-message-success { border-left-color: var(--color-ok); }
+  .px-message-warning { border-left-color: var(--color-warn); }
+  .px-message-error,
+  .px-message-danger { border-left-color: var(--color-danger); }
+
+  /* Поле формы: подпись, поле, подсказка, ошибка. */
+  .px-field {
+    @apply grid gap-1.5;
+  }
+  .px-help {
+    @apply text-[13px] text-ink-soft;
+  }
+  .px-error {
+    @apply text-[13px] font-semibold text-alert;
+  }
+  .px-field-invalid :where(input, select, textarea) {
+    border-color: var(--t-alert);
+    border-width: 2px;
+  }
+
+  /* Пиксельная подпись над данными: «Проект», «Срок». */
+  .px-label {
+    @apply font-pixel text-[12px] tracking-wide text-ink-soft;
+  }
+
+  /* Данные с единицами и партномерами: моноширинный, регистр сохраняется. */
+  .px-code {
+    @apply font-mono text-[0.95em];
+  }
+
+  /* Меню на ноутбуке и телефоне. */
+  .px-nav-link {
+    @apply inline-flex items-center gap-1.5 font-pixel text-[13px] whitespace-nowrap no-underline;
+    color: var(--t-nav-text);
+    min-height: 44px;
+  }
+  .px-nav-link:hover {
+    text-decoration: none;
+    color: var(--t-nav-active);
+  }
+  .px-nav-link[aria-current="page"] {
+    color: var(--t-nav-active);
+  }
+
+  /* Всплывающее окно (<dialog>). */
+  .px-dialog {
+    width: min(560px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+  }
+  .px-dialog > .px-window::before {
+    background: var(--t-win-solid);
+  }
+  /* Боковое меню телефона — тот же <dialog>, но прижат к правому краю. */
+  .px-drawer {
+    margin: 0 0 0 auto;
+    height: 100dvh;
+    max-height: none;
+    width: min(320px, 86vw);
+    background: var(--t-nav);
+  }
+}

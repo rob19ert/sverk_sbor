@@ -1,76 +1,102 @@
 {% load static people %}<!doctype html>
-<html lang="ru">
+{# Новый каркас (Tailwind). Тема (data-theme) выбирается по разделу — apps/core/themes.py. #}
+<html lang="ru" data-theme="{{ theme|default:'workshop' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Портал{% endblock %} — Сборочный отдел</title>
-  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
-  <style>
-    /* Нижняя панель на телефоне не должна закрывать конец страницы. */
-    .bottom-bar a { line-height: 2.25rem; }
-    @media (max-width: 991.98px) { body.has-bottom-bar { padding-bottom: 4rem; } }
-  </style>
+  <link rel="preload" href="{% static 'fonts/HomeVideo-Regular.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
 {# Токен CSRF для всех HTMX-запросов: без него Django отклонит POST. #}
-<body class="bg-body-tertiary{% if user.is_authenticated %} has-bottom-bar{% endif %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body class="{% if user.is_authenticated %}pb-20 lg:pb-0{% endif %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 
 {% if user.is_authenticated %}
-<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
-  <div class="container">
-    <a class="navbar-brand" href="{% url 'home' %}">Сборочный отдел</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-            data-bs-target="#mainMenu" aria-controls="mainMenu"
-            aria-expanded="false" aria-label="Открыть меню">
-      <span class="navbar-toggler-icon"></span>
+{# ---------- Верхняя панель ---------- #}
+<header class="sticky top-0 z-30 bg-nav">
+  <div class="mx-auto flex h-[54px] max-w-[1280px] items-center gap-6 px-4 lg:h-16 lg:px-8">
+    <a href="{% url 'home' %}" class="font-pixel text-[18px] whitespace-nowrap text-nav-text no-underline hover:no-underline lg:text-[19px]">Сборочный отдел</a>
+
+    {# Ноутбук: все разделы в строку. #}
+    <nav class="ml-auto hidden flex-1 items-center justify-between gap-4 pl-6 lg:flex" aria-label="Разделы">
+      {% for name, title in menu_items %}{% if name != "portal_settings" %}
+        <a class="px-nav-link" href="{% url name %}"{% if menu_active == name %} aria-current="page"{% endif %}>
+          {{ title }}{% if name == "warehouse" and stock_badge %} <span class="px-badge" title="Ждут вашего решения">{{ stock_badge }}</span>{% endif %}
+        </a>
+      {% endif %}{% endfor %}
+
+      {# Имя → меню пользователя. <details> раскрывается без JS. #}
+      <details class="relative">
+        <summary class="px-nav-link cursor-pointer list-none">{{ user|person }} <span aria-hidden="true">▾</span></summary>
+        <div class="px-window px-window-solid absolute right-0 z-40 mt-2 w-56 p-2!">
+          {% for name, title in menu_items %}{% if name == "portal_settings" %}
+            <a class="block px-3 py-2 font-pixel text-[13px] text-ink" href="{% url name %}">{{ title }}</a>
+          {% endif %}{% endfor %}
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="block w-full cursor-pointer px-3 py-2 text-left font-pixel text-[13px] text-ink hover:text-accent">Выйти</button>
+          </form>
+        </div>
+      </details>
+    </nav>
+
+    {# Телефон: кнопка ☰ открывает шторку с остальными разделами. #}
+    <button type="button" class="ml-auto inline-flex size-11 cursor-pointer items-center justify-center text-nav-text lg:hidden"
+            data-dialog-open="drawer" aria-label="Меню" aria-controls="drawer">
+      <svg width="22" height="18" viewBox="0 0 11 9" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h11v1H0zM0 4h11v1H0zM0 8h11v1H0z"/></svg>
     </button>
-    <div class="collapse navbar-collapse" id="mainMenu">
-      <ul class="navbar-nav me-auto">
-        {% for name, title in menu_items %}
-          <li class="nav-item">
-            <a class="nav-link{% if menu_active == name %} active{% endif %}"
-               {% if menu_active == name %}aria-current="page"{% endif %}
-               href="{% url name %}">{{ title }}{% if name == "warehouse" and stock_badge %} <span class="badge text-bg-warning" title="Ждут вашего решения">{{ stock_badge }}</span>{% endif %}</a>
-          </li>
-        {% endfor %}
-      </ul>
-      <div class="d-flex align-items-center gap-2 text-white-50 py-2 py-lg-0">
-        <span>{{ user|person }}</span>
-        <form method="post" action="{% url 'logout' %}" class="m-0">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-outline-light btn-sm">Выйти</button>
-        </form>
-      </div>
-    </div>
   </div>
-</nav>
+</header>
+
+{# ---------- Шторка меню (телефон) ---------- #}
+<dialog id="drawer" class="px-drawer lg:hidden" aria-label="Меню">
+  <div class="flex h-full flex-col gap-1 p-4">
+    <div class="mb-3 flex items-center justify-between">
+      <span class="font-pixel text-[14px] text-nav-text">{{ user|person }}</span>
+      <button type="button" class="inline-flex size-11 cursor-pointer items-center justify-center font-pixel text-[20px] text-nav-text" data-dialog-close aria-label="Закрыть меню">×</button>
+    </div>
+    {% for name, title in menu_items %}{% if name != "tasks" and name != "projects" and name != "catalog" and name != "warehouse" %}
+      <a class="px-nav-link border-b border-nav-line" href="{% url name %}"{% if menu_active == name %} aria-current="page"{% endif %}>{{ title }}</a>
+    {% endif %}{% endfor %}
+    <a class="px-nav-link border-b border-nav-line" href="{% url 'scan' %}">Сканировать</a>
+    <form method="post" action="{% url 'logout' %}" class="mt-auto">
+      {% csrf_token %}
+      <button type="submit" class="px-btn w-full">Выйти</button>
+    </form>
+  </div>
+</dialog>
 {% endif %}
 
-<main class="container py-3 py-md-4">
+<main class="mx-auto w-full max-w-[1280px] px-3 py-4 lg:px-8 lg:py-8">
   {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
-      </div>
-    {% endfor %}
+    <div class="mb-4 grid gap-2" role="status">
+      {% for message in messages %}
+        <div class="px-message px-message-{{ message.tags|default:'info' }} js-dismissible">
+          <div class="flex-1">{{ message }}</div>
+          <button type="button" class="cursor-pointer font-pixel text-[16px] leading-none text-ink-soft hover:text-ink" data-dismiss aria-label="Закрыть">×</button>
+        </div>
+      {% endfor %}
+    </div>
   {% endif %}
 
   {% block content %}{% endblock %}
 </main>
 
 {% if user.is_authenticated %}
-{# Нижняя панель — только на телефоне: главное под большим пальцем. #}
-<nav class="bottom-bar d-lg-none fixed-bottom bg-dark border-top border-secondary" data-bs-theme="dark" aria-label="Быстрые действия">
-  <div class="d-flex align-items-stretch">
-    <a class="flex-fill text-center text-decoration-none py-2 {% if menu_active == 'tasks' %}text-white{% else %}text-white-50{% endif %}" href="{% url 'tasks' %}">Задачи</a>
-    <a class="flex-fill text-center text-decoration-none fw-semibold btn btn-primary rounded-0 py-2 fs-5" href="{% url 'scan' %}">Сканировать</a>
-    <a class="flex-fill text-center text-decoration-none py-2 {% if menu_active == 'warehouse' %}text-white{% else %}text-white-50{% endif %}" href="{% url 'warehouse' %}">Склад{% if stock_badge %} <span class="badge text-bg-warning">{{ stock_badge }}</span>{% endif %}</a>
+{# ---------- Нижняя панель (телефон): главное под большим пальцем ---------- #}
+<nav class="fixed inset-x-0 bottom-0 z-30 border-t border-nav-line bg-nav pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Быстрые разделы">
+  <div class="grid h-[54px] grid-cols-4">
+    {% for name, title in menu_items %}{% if name == "tasks" or name == "projects" or name == "catalog" or name == "warehouse" %}
+      <a class="px-nav-link justify-center" href="{% url name %}"{% if menu_active == name %} aria-current="page"{% endif %}>
+        {{ title }}{% if name == "warehouse" and stock_badge %} <span class="px-badge">{{ stock_badge }}</span>{% endif %}
+      </a>
+    {% endif %}{% endfor %}
   </div>
 </nav>
 {% endif %}
 
-<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/ui.js' %}"></script>
 <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
