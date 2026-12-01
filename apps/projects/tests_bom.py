@@ -280,7 +280,7 @@ class ItemRuleTests(BomTestCase):
         BomLine.objects.create(template=self.template, item=self.old_mcu, quantity=7)
         self.client.force_login(self.manager)
         response = self.client.get(reverse("bom_page", kwargs={"kind": "template", "owner": self.template.pk}))
-        self.assertContains(response, "list-group-item-warning")
+        self.assertContains(response, 'data-problem="discontinued"')
         self.assertContains(response, "Снят с производства")
         self.assertContains(response, "Заменить на аналог")
 
@@ -288,11 +288,11 @@ class ItemRuleTests(BomTestCase):
         bom.add_line(self.towner, self.manager, self.resistor, 10)
         self.client.force_login(self.manager)
         url = reverse("bom_page", kwargs={"kind": "template", "owner": self.template.pk})
-        self.assertContains(self.client.get(url), "text-danger fw-semibold")
+        self.assertContains(self.client.get(url), "data-short")
         # Настоящий приход на склад: 100 шт. — больше, чем нужно по BOM.
         rack = stock_services.create_location(self.manager, "Стеллаж 1")
         stock_services.receive_new_box(self.manager, self.resistor, rack, 100)
-        self.assertNotContains(self.client.get(url), "text-danger fw-semibold")
+        self.assertNotContains(self.client.get(url), "data-short")
 
 
 class FolderTests(BomTestCase):

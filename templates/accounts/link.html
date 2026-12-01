@@ -1,23 +1,22 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% block title %}Ссылка создана{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-10 col-lg-8">
-    <h1 class="h4 mb-3">{{ title }}</h1>
-    <div class="card card-body shadow-sm">
-      <div class="input-group mb-2">
-        <input type="text" class="form-control" id="oneTimeLink" value="{{ url }}" readonly
-               aria-label="Ссылка">
-        <button class="btn btn-primary" type="button" id="copyBtn">Скопировать</button>
-      </div>
-      <p class="small text-body-secondary mb-2">{{ note }}</p>
-      <div class="alert alert-warning mb-3">
-        Ссылка показывается <strong>только сейчас</strong>. Скопируйте её и отправьте сотруднику,
-        например в мессенджере. Если потеряете — отмените и создайте новую.
-      </div>
-      <div><a href="{% url 'staff_list' %}" class="btn btn-outline-secondary">К списку сотрудников</a></div>
+<div class="mx-auto max-w-3xl">
+  <a href="{% url 'staff_list' %}" class="px-back">← Сотрудники</a>
+  <section class="px-window px-window-solid mt-2">
+    <h1 class="mb-5 break-words">{{ title }}</h1>
+    <div class="flex flex-wrap gap-2">
+      {# Ссылка — обычным шрифтом: в ней важен регистр букв. #}
+      <input type="text" class="min-w-0 flex-1 font-mono text-[14px]" id="oneTimeLink" value="{{ url }}" readonly aria-label="Ссылка">
+      <button class="px-btn px-btn-primary" type="button" id="copyBtn">Скопировать</button>
     </div>
-  </div>
+    <p class="mt-2 text-[13px] text-ink-soft">{{ note }}</p>
+    <div class="px-message px-message-warning mt-4">
+      <div>Ссылка показывается <span class="font-semibold">только сейчас</span>. Скопируйте её и отправьте сотруднику,
+        например в мессенджере. Если потеряете — отмените и создайте новую.</div>
+    </div>
+    <a href="{% url 'staff_list' %}" class="px-btn mt-5">К списку сотрудников</a>
+  </section>
 </div>
 {% endblock %}
 {% block extra_js %}

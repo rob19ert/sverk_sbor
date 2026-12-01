@@ -18,7 +18,7 @@
     var kind = currentKind();
     form.querySelectorAll("[data-kind-only]").forEach(function (el) {
       var show = el.dataset.kindOnly.split(" ").indexOf(kind) !== -1;
-      el.classList.toggle("d-none", !show);
+      el.hidden = !show;
       el.querySelectorAll("input, textarea, select").forEach(function (input) {
         // Вложенный блок решает сам за себя: отключаем, только если спрятан ближайший блок.
         if (input.closest("[data-kind-only]") === el) input.disabled = !show;
@@ -54,7 +54,7 @@
     }).slice(0, 8).forEach(function (name) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "btn btn-sm btn-outline-primary rounded-pill";
+      b.className = "px-btn px-btn-sm";
       b.textContent = name;  // textContent — имя тега не может стать разметкой
       b.addEventListener("click", function () {
         var list = parts();

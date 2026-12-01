@@ -67,8 +67,22 @@ class ThemeTests(TestCase):
         self.assertEqual(self._theme(reverse("scan")), "night")
         self.assertEqual(self._theme(reverse("box_detail", args=["ABCDEFGH"])), "night")
 
+    def test_second_set_sections(self):
+        cases = {
+            reverse("projects"): "projects",
+            reverse("templates_list"): "projects",
+            reverse("knowledge"): "kb",
+            reverse("staff_list"): "staff",
+            reverse("portal_settings"): "settings",
+            reverse("stage_editor", args=["default", 0]): "settings",
+            reverse("stage_editor", args=["project", 1]): "projects",
+        }
+        for url, theme in cases.items():
+            with self.subTest(url=url):
+                self.assertEqual(self._theme(url), theme)
+
     def test_other_sections_are_workshop(self):
-        for name in ["home", "tasks", "projects", "knowledge", "staff_list", "portal_settings"]:
+        for name in ["home", "tasks", "login"]:
             with self.subTest(section=name):
                 self.assertEqual(self._theme(reverse(name)), "workshop")
 
@@ -111,7 +125,7 @@ class StyleguideTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-theme="night"')
         self.assertContains(response, "css/app.css")
-        self.assertNotContains(response, "bootstrap.min.css")
+        self.assertNotContains(response, "bootstrap")
 
     def test_unknown_theme_falls_back_to_default(self):
         from .permissions import ADMIN
@@ -129,33 +143,35 @@ class StyleguideTests(TestCase):
         self.assertContains(response, "px-field-invalid")
 
 
-class LegacyPagesTests(TestCase):
-    """Переход на новый дизайн идёт по разделам: переведённые страницы — в новом каркасе (Tailwind),
-    остальные пока в старом (Bootstrap)."""
+class NewFrameTests(TestCase):
+    """Все разделы — в каркасе Tailwind; Bootstrap удалён из проекта."""
 
     def setUp(self):
+        from django.contrib.auth.models import Group
+
+        from .permissions import ADMIN
+
         user = get_user_model().objects.create_user("tester", password="pass-12345")
+        user.groups.set(Group.objects.filter(name=ADMIN))
         self.client.force_login(user)
 
-    def test_not_yet_converted_pages_use_bootstrap_frame(self):
-        response = self.client.get(reverse("projects"))
-        self.assertContains(response, "bootstrap.min.css")
-
-    def test_converted_sections_use_new_frame(self):
-        for name in ["tasks", "catalog", "warehouse", "scan"]:
+    def test_sections_use_new_frame(self):
+        for name in ["tasks", "projects", "templates_list", "catalog", "warehouse", "scan",
+                     "knowledge", "staff_list", "portal_settings"]:
             with self.subTest(section=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, "css/app.css")
-                self.assertNotContains(response, "bootstrap.min.css")
+                self.assertNotContains(response, "bootstrap")
 
-    def test_comments_template_follows_page_design(self):
-        from apps.projects.models import Project
-        from apps.tasks.models import Task
+    def test_login_page_uses_new_frame(self):
+        self.client.logout()
+        response = self.client.get(reverse("login"))
+        self.assertContains(response, "css/app.css")
+        self.assertContains(response, 'data-theme="workshop"')
 
-        from .comments import comments_template
-
-        self.assertEqual(comments_template(Task()), "core/_comments.html")
-        self.assertEqual(comments_template(Project()), "core/_comments_legacy.html")
+    def test_banner_themes_marked_for_phone(self):
+        self.assertContains(self.client.get(reverse("projects")), 'data-theme="projects" data-banner')
+        self.assertNotContains(self.client.get(reverse("tasks")), "data-banner")
 
 
 class RuPluralTests(TestCase):

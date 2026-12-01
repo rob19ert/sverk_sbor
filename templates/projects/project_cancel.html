@@ -1,23 +1,23 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% block title %}Отменить проект{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <h1 class="h3 mb-3 text-break">Отменить проект «{{ project.name }}»?</h1>
+<div class="mx-auto max-w-2xl">
+  <a href="{% url 'project_detail' project.pk %}" class="px-back">← Проект</a>
+  <section class="px-window px-window-solid mt-2">
+    <h1 class="break-words">Отменить проект?</h1>
+    <p class="px-subtitle break-words">«{{ project.name }}»</p>
     {% if error %}
-      <div class="alert alert-warning">{{ error }}</div>
-      <a href="{% url 'project_detail' project.pk %}" class="btn btn-outline-secondary">Назад</a>
+      <div class="px-message px-message-warning mt-5">{{ error }}</div>
+      <a href="{% url 'project_detail' project.pk %}" class="px-btn mt-5">Назад</a>
     {% else %}
-      <div class="card card-body shadow-sm">
-        <p>Отменённый проект уходит в архив. <strong>Вернуть его будет нельзя.</strong></p>
-        <p class="small text-body-secondary">Когда появятся задачи и склад, при отмене открытые задачи проекта получат статус «Отменена», а неподтверждённые списания будут считаться подтверждёнными.</p>
-        <form method="post" class="d-flex flex-wrap gap-2 m-0">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-danger">Да, отменить проект</button>
-          <a href="{% url 'project_detail' project.pk %}" class="btn btn-outline-secondary">Нет, назад</a>
-        </form>
-      </div>
+      <p class="mt-5">Отменённый проект уходит в архив. <span class="font-semibold">Вернуть его будет нельзя.</span></p>
+      <p class="mt-2 text-[14px] text-ink-soft">Открытые задачи проекта получат статус «Отменена».</p>
+      <form method="post" class="mt-6 flex flex-wrap gap-3">
+        {% csrf_token %}
+        <button type="submit" class="px-btn px-btn-danger">Да, отменить проект</button>
+        <a href="{% url 'project_detail' project.pk %}" class="px-btn">Нет, назад</a>
+      </form>
     {% endif %}
-  </div>
+  </section>
 </div>
 {% endblock %}

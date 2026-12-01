@@ -1,21 +1,25 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% block title %}Этап выполнен?{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <h1 class="h3 mb-3 text-break">Отметить «{{ stage.name }}» выполненным?</h1>
-    <div class="alert alert-warning">
-      У этапа остались незакрытые задачи:
-      <ul class="mb-0">{% for t in open_tasks %}<li>{{ t }}</li>{% endfor %}</ul>
+<div class="mx-auto max-w-2xl">
+  <a href="{% url 'project_detail' stage.project.pk %}" class="px-back">← Проект</a>
+  <section class="px-window px-window-solid mt-2">
+    <h1 class="break-words">Этап выполнен?</h1>
+    <p class="px-subtitle break-words">«{{ stage.name }}»</p>
+    <div class="px-message px-message-warning mt-5">
+      <div>
+        У этапа остались незакрытые задачи:
+        <ul class="mt-2 list-disc pl-5">{% for t in open_tasks %}<li>{{ t }}</li>{% endfor %}</ul>
+      </div>
     </div>
-    <form method="post" action="{% url 'stage_status' stage.pk %}" class="d-flex flex-wrap gap-2">
+    <form method="post" action="{% url 'stage_status' stage.pk %}" class="mt-6 flex flex-wrap gap-3">
       {% csrf_token %}
       <input type="hidden" name="status" value="done">
       <input type="hidden" name="confirm" value="1">
       {% if back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
-      <button type="submit" class="btn btn-success">Всё равно отметить</button>
-      <a href="{% url 'project_detail' stage.project.pk %}" class="btn btn-outline-secondary">Отмена</a>
+      <button type="submit" class="px-btn px-btn-primary">Всё равно отметить</button>
+      <a href="{% url 'project_detail' stage.project.pk %}" class="px-btn">Отмена</a>
     </form>
-  </div>
+  </section>
 </div>
 {% endblock %}

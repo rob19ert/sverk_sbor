@@ -176,7 +176,7 @@
    JS вместо Bootstrap — static/js/ui.js (data-dialog-open/-close для <dialog>, data-toggle, data-dismiss).
    Меню: ноутбук — верхняя панель; телефон — нижняя (Задачи·Проекты·Каталог·Склад) + ☰ шторка.
    Витрина — /styleguide/?theme=… (только администратор).
-   Непереведённые страницы extends "base_legacy.html" (старый Bootstrap-каркас).
+   Части 1–2 временно держали непереведённые страницы на base_legacy.html — в части 3 он удалён.
    Часть 2 сделана (01.12.2026): задачи, каталог, склад (все их страницы) по макету, всего 355 тестов OK, миграций нет.
    Раскладка списков: плашка-шапка (px-window px-head) → промежуток со сценой на телефоне (px-scene-gap) → окно списка;
    задачи — окно справа (xl), склад — слева (xl), каталог — шапка слева вверху и окно во всю ширину.
@@ -188,11 +188,25 @@
    фильтр {{ n|ru_plural:"задача,задачи,задач" }} (core/templatetags/ui.py), data-autosubmit перенесён в ui.js.
    Фильтр op_badge удалён; task_badge и tasks/_task_item.html, stock/_pager.html остаются для старых страниц
    (проект, база знаний). scan.js показывает сообщения классами px-message.
-   Часть 3: остальные страницы (проекты, BOM, база знаний, сотрудники, настройки, вход); затем удалить
-   base_legacy, _comments_legacy, task_badge, stock/_pager.html, static/vendor/bootstrap, crispy-forms и crispy-bootstrap5.
+   Часть 3 сделана (01.12.2026): ВСЕ страницы на Tailwind, всего 356 тестов OK, миграций нет.
+   Макеты 2-го набора (Figma node 45:50; исходники и снимки — папка images/, в .gitignore): темы projects, kb,
+   staff, settings (сцены static/img/scenes/*-wide.webp, 1280×720). Тема настроек — по url_name (URL_THEMES),
+   редактор этапов по умолчанию тоже «settings». На телефоне у этих тем сцена — полоса сверху
+   (BANNER_THEMES → html[data-banner], отступ main max-md:pt-[215px]); у задач/каталога/склада — во весь экран.
+   Меню ноутбука (от 1280 px, xl): все разделы в строку, полоса под выбранным, имя и кнопка «Выйти»;
+   уже 1280 px и на телефоне — только ☰ (нижней панели больше нет, решение 01.12.2026), счётчик склада на ☰.
+   Окно: задняя рамка темнее основной и полупрозрачная (color-mix, решение 01.12.2026).
+   Новые темы: светлые поля ввода (--t-field-ink), цветные плашки px-chip-violet/green/amber/red/blue/gray
+   (статусы проектов — фильтр status_chip в project_tags), px-progress, px-segment (радиокнопки-вкладки),
+   px-btn-light. BOM: всплывающее окно — <dialog id="bom-modal">, ui.js (data-dialog-open + hx-get,
+   data-reset-on-close), заголовок частей — ui/_modal_head.html; отметки data-problem/data-short для тестов.
+   Удалено: base_legacy, _comments_legacy, tasks/_task_item, stock/_pager, task_badge, status_badge,
+   static/vendor/bootstrap, django-crispy-forms и crispy-bootstrap5 (requirements, INSTALLED_APPS).
    Блок «Передача задания» из макета «Почта смены» пока не делаем. Сцены для других разделов нарисует пользователь.
    Широкая сцена «Ночной смены» всего 1024 px — на больших мониторах может быть мыльной.
    Вид на настоящем телефоне руками ещё не проверялся (снимки 360 px — в Chrome без окна).
+   Нарисованных макетов нет для: входа, карточки проекта, этапа, BOM, шаблонов, записи базы знаний, форм —
+   сделаны в стиле своего раздела.
 11. Этап 8 — главная, поиск, уведомления 
 12. Этап 9 — безопасность и тесты 
 13. Этап 10 — окончательное развёртывание и бэкапы 

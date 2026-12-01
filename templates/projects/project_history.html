@@ -1,16 +1,21 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load people %}
 {% block title %}История: {{ project.name }}{% endblock %}
 {% block content %}
-{% include "projects/_project_header.html" %}
-<ul class="list-group">
-  {% for e in history %}
-    <li class="list-group-item">
-      <div class="small text-body-secondary">{{ e.date|date:"SHORT_DATE_FORMAT" }} · {{ e.user|person }}</div>
-      <div class="text-break"><strong>{{ e.subject }}</strong>: {{ e.lines|join:"; " }}</div>
-    </li>
-  {% empty %}
-    <li class="list-group-item text-body-secondary">Записей нет.</li>
-  {% endfor %}
-</ul>
+<div class="mx-auto max-w-5xl">
+  <a href="{% if project.is_closed %}{% url 'projects_archive' %}{% else %}{% url 'projects' %}{% endif %}" class="px-back">← Проекты</a>
+  <section class="px-window px-window-solid mt-2">
+    {% include "projects/_project_header.html" %}
+    <ul class="mt-5 grid gap-1">
+      {% for e in history %}
+        <li class="px-card">
+          <div class="text-[13px] text-ink-soft">{{ e.date|date:"SHORT_DATE_FORMAT" }} · {{ e.user|person }}</div>
+          <div class="mt-1 break-words"><span class="font-semibold">{{ e.subject }}</span>: {{ e.lines|join:"; " }}</div>
+        </li>
+      {% empty %}
+        <li class="text-ink-soft">Записей нет.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
 {% endblock %}

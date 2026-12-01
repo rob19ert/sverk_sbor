@@ -1,69 +1,74 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load people %}
 {% block title %}База знаний{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">База знаний</h1>
-  <a class="btn btn-primary" href="{% url 'kb_create' %}">+ Запись</a>
-</div>
+{# Макет «База знаний»: окно слева, справа видна библиотека; на телефоне сцена полосой сверху. #}
+<section class="px-window xl:mt-8 xl:w-[58%]">
+  <div class="px-head">
+    <h1>База знаний</h1>
+    <a class="px-btn px-btn-primary" href="{% url 'kb_create' %}">+ Запись</a>
+  </div>
 
-{% if can_manage %}
-<ul class="nav nav-tabs mb-3">
-  <li class="nav-item"><a class="nav-link{% if not archived %} active{% endif %}" href="{% url 'knowledge' %}">Записи</a></li>
-  <li class="nav-item"><a class="nav-link{% if archived %} active{% endif %}" href="{% url 'knowledge' %}?archived=1">Архив</a></li>
-</ul>
-{% endif %}
+  {% if can_manage %}
+    <nav class="px-tabs mt-5" aria-label="Записи и архив">
+      <a class="px-tab" href="{% url 'knowledge' %}"{% if not archived %} aria-current="page"{% endif %}>Записи</a>
+      <a class="px-tab" href="{% url 'knowledge' %}?archived=1"{% if archived %} aria-current="page"{% endif %}>Архив</a>
+    </nav>
+  {% endif %}
 
-<form method="get" class="mb-3" role="search">
-  {% if archived %}<input type="hidden" name="archived" value="1">{% endif %}
-  {% for tag in selected %}<input type="hidden" name="tag" value="{{ tag.key }}">{% endfor %}
-  <div class="input-group">
-    <input type="search" name="q" value="{{ query }}" class="form-control" maxlength="100"
+  <form method="get" class="mt-5 flex gap-3" role="search">
+    {% if archived %}<input type="hidden" name="archived" value="1">{% endif %}
+    {% for tag in selected %}<input type="hidden" name="tag" value="{{ tag.key }}">{% endfor %}
+    <input type="search" name="q" value="{{ query }}" maxlength="100" class="min-w-0 flex-1"
            placeholder="Поиск по названию и описанию" aria-label="Поиск">
-    <button type="submit" class="btn btn-outline-primary">Найти</button>
-  </div>
-</form>
+    <button type="submit" class="px-btn">Найти</button>
+  </form>
 
-{% if cloud %}
-  <div class="d-flex flex-wrap gap-2 mb-3" aria-label="Теги">
-    {% for tag in cloud %}
-      <a href="?{{ tag.toggle_query }}"
-         class="btn btn-sm rounded-pill {% if tag.is_selected %}btn-primary{% else %}btn-outline-secondary{% endif %}"
-         {% if tag.is_selected %}aria-pressed="true"{% endif %}>{{ tag.name }} <span class="opacity-75">{{ tag.n }}</span></a>
-    {% endfor %}
-    {% if selected or query %}<a href="?{{ reset_query }}" class="btn btn-sm btn-link">Сбросить</a>{% endif %}
-  </div>
-{% endif %}
-
-<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
-  {% for entry in entries %}
-    <div class="col">
-      <a href="{{ entry.get_absolute_url }}" class="card h-100 shadow-sm text-decoration-none text-body">
-        {% if entry.is_image and entry.thumbnail %}
-          <img src="{% url 'kb_thumb' entry.pk %}" alt="" class="card-img-top object-fit-cover bg-body-secondary" style="height: 160px" loading="lazy">
-        {% endif %}
-        <div class="card-body">
-          <div class="d-flex gap-2 align-items-start">
-            <span class="fs-4 lh-1" title="{{ entry.get_kind_display }}" aria-label="{{ entry.get_kind_display }}">{% if entry.kind == "link" %}🔗{% elif entry.kind == "image" %}🖼️{% else %}📄{% endif %}</span>
-            <div class="min-w-0">
-              <div class="fw-semibold text-break">{{ entry.title }}</div>
-              {% if entry.description %}<div class="small text-body-secondary text-break">{{ entry.description|truncatechars:120 }}</div>{% endif %}
-            </div>
-          </div>
-          {% if entry.tags.all %}
-            <div class="d-flex flex-wrap gap-1 mt-2">
-              {% for tag in entry.tags.all %}<span class="badge text-bg-light border">{{ tag.name }}</span>{% endfor %}
-            </div>
-          {% endif %}
-        </div>
-        <div class="card-footer small text-body-secondary bg-transparent">{{ entry.updated_at|date:"SHORT_DATE_FORMAT" }} · {{ entry.created_by|person }}</div>
-      </a>
+  {% if cloud %}
+    <div class="mt-4 flex flex-wrap gap-2" aria-label="Теги">
+      {% for tag in cloud %}
+        <a href="?{{ tag.toggle_query }}" class="px-tab"{% if tag.is_selected %} aria-current="page" aria-pressed="true"{% endif %}>{{ tag.name }}&nbsp;<span class="opacity-70">{{ tag.n }}</span></a>
+      {% endfor %}
+      {% if selected or query %}<a href="?{{ reset_query }}" class="px-btn-ghost min-h-8">Сбросить</a>{% endif %}
     </div>
-  {% empty %}
-    <div class="col-12"><div class="alert alert-light border mb-0">
-      {% if query or selected %}Ничего не найдено. Попробуйте другие слова или сбросьте теги.{% elif archived %}В архиве пусто.{% else %}Пока записей нет. Нажмите «+ Запись», чтобы добавить первую.{% endif %}
-    </div></div>
-  {% endfor %}
-</div>
-{% include "stock/_pager.html" %}
+  {% endif %}
+
+  <hr class="my-5">
+
+  {% if entries %}
+    <div class="grid gap-3 sm:grid-cols-2">
+      {% for entry in entries %}
+        <a href="{{ entry.get_absolute_url }}" class="px-card flex flex-col p-0 hover:no-underline">
+          {% if entry.is_image and entry.thumbnail %}
+            <img src="{% url 'kb_thumb' entry.pk %}" alt="" class="h-40 w-full object-cover" loading="lazy">
+          {% endif %}
+          <span class="flex flex-1 flex-col gap-2 p-4">
+            <span class="flex items-start gap-2">
+              <span class="px-chip shrink-0" title="{{ entry.get_kind_display }}">{% if entry.kind == "link" %}Ссылка{% elif entry.kind == "image" %}Фото{% else %}PDF{% endif %}</span>
+            </span>
+            {# Название и описание — обычным шрифтом: в них бывают номиналы и партномера. #}
+            <span class="font-semibold break-words">{{ entry.title }}</span>
+            {% if entry.description %}<span class="text-[13px] break-words text-ink-soft">{{ entry.description|truncatechars:120 }}</span>{% endif %}
+            {% if entry.tags.all %}
+              <span class="flex flex-wrap gap-1">
+                {% for tag in entry.tags.all %}<span class="px-chip">{{ tag.name }}</span>{% endfor %}
+              </span>
+            {% endif %}
+            <span class="mt-auto pt-1 text-[12px] text-ink-soft">{{ entry.updated_at|date:"SHORT_DATE_FORMAT" }} · {{ entry.created_by|person }}</span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  {% elif query or selected %}
+    <h2 class="text-[20px]">Ничего не найдено</h2>
+    <p class="mt-3 font-pixel text-[13px] text-ink-soft">Попробуйте другие слова или сбросьте теги.</p>
+  {% elif archived %}
+    <h2 class="text-[20px]">В архиве пусто</h2>
+  {% else %}
+    <h2 class="text-[20px]">Пока записей нет</h2>
+    <p class="mt-3 font-pixel text-[13px] text-ink-soft">Нажмите «+ Запись», чтобы добавить первую.</p>
+  {% endif %}
+
+  <div class="mt-4">{% include "ui/_pager.html" %}</div>
+</section>
 {% endblock %}

@@ -1,0 +1,8 @@
+{% comment %}
+  Заголовок части, которая открывается во всплывающем окне (или отдельной страницей).
+  {% include "ui/_modal_head.html" with title="…" %}  — id заголовка bom-modal-title.
+{% endcomment %}
+<div class="flex items-start justify-between gap-3">
+  <h2 class="text-[18px] break-words" id="bom-modal-title">{{ title }}</h2>
+  <button type="button" class="px-modal-close size-10 shrink-0 cursor-pointer items-center justify-center font-pixel text-[20px] text-ink-soft hover:text-ink" data-dialog-close aria-label="Закрыть">×</button>
+</div>

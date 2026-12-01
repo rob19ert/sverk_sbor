@@ -1,24 +1,28 @@
-"""Цвета статусов: {% load project_tags %} <span class="badge {{ project.status|status_badge }}">"""
+"""Цвета статусов проектов и этапов:
+
+    {% load project_tags %}
+    <span class="px-chip {{ project.status|status_chip }}">
+"""
 from django import template
 
 register = template.Library()
 
-COLORS = {
+CHIPS = {
     # проект
-    "planned": "text-bg-info",
-    "paused": "text-bg-warning",
-    "cancelled": "text-bg-secondary",
+    "planned": "px-chip-violet",
+    "paused": "px-chip-amber",
+    "cancelled": "px-chip-gray",
     # проект и этап
-    "in_progress": "text-bg-primary",
-    "done": "text-bg-success",
+    "in_progress": "px-chip-green",
+    "done": "px-chip-blue",
     # этап
-    "not_started": "text-bg-light border",
+    "not_started": "px-chip-gray",
 }
 
 
 @register.filter
-def status_badge(status):
-    return COLORS.get(status, "text-bg-secondary")
+def status_chip(status):
+    return CHIPS.get(status, "px-chip-gray")
 
 
 @register.filter

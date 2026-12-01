@@ -1,74 +1,72 @@
 {# Блок BOM. Выводится ТОЛЬКО руководителю и администратору (все адреса — @manager_required). #}
 {% with kind=owner.kind oid=owner.obj.pk %}
 <div id="bom">
-  {% if bom_error %}<div class="alert alert-danger py-2">{{ bom_error }}</div>{% endif %}
-  {% if read_only_reason %}<div class="alert alert-secondary py-2">{{ read_only_reason }}</div>{% endif %}
+  {% if bom_error %}<div class="px-message px-message-error mb-3" role="alert">{{ bom_error }}</div>{% endif %}
+  {% if read_only_reason %}<div class="px-message mb-3">{{ read_only_reason }}</div>{% endif %}
   {% if problems %}
-    <div class="alert alert-warning py-2">
+    <div class="px-message px-message-warning mb-3">
       В BOM {{ problems }} поз. снято с производства или убрано в архив каталога — замените их.
     </div>
   {% endif %}
 
   {% if can_edit %}
-    <div class="d-flex flex-wrap gap-2 align-items-start mb-3">
-      <a class="btn btn-primary" href="{% url 'bom_picker' kind oid %}"
+    <div class="mb-4 flex flex-wrap items-start gap-3">
+      <a class="px-btn px-btn-primary" href="{% url 'bom_picker' kind oid %}"
          hx-get="{% url 'bom_picker' kind oid %}" hx-target="#bom-modal-body"
-         data-bs-toggle="modal" data-bs-target="#bom-modal">+ Компонент</a>
-      <form method="post" action="{% url 'bom_folder_add' kind oid %}" class="d-flex gap-2 m-0"
+         data-dialog-open="bom-modal">+ Компонент</a>
+      <form method="post" action="{% url 'bom_folder_add' kind oid %}" class="flex gap-2"
             hx-post="{% url 'bom_folder_add' kind oid %}" hx-target="#bom" hx-swap="outerHTML">
         {% csrf_token %}
-        <input type="text" name="name" maxlength="100" required class="form-control" placeholder="Новая папка" aria-label="Название новой папки">
-        <button type="submit" class="btn btn-outline-primary text-nowrap">+ Папка</button>
+        <input type="text" name="name" maxlength="100" required class="w-48" placeholder="Новая папка" aria-label="Название новой папки">
+        <button type="submit" class="px-btn">+ Папка</button>
       </form>
     </div>
   {% endif %}
 
-  <p class="small text-body-secondary mb-2">
-    Строк: {{ lines_count }}. «На складе» — подсказка по текущему остатку: красная цифра — на складе меньше, чем нужно.
+  <p class="mb-3 text-[13px] text-ink-soft">
+    Строк: {{ lines_count }}. «На складе» — подсказка по текущему остатку: выделенная цифра — на складе меньше, чем нужно.
   </p>
-
-  {# Заголовки столбцов — только на широком экране; на телефоне подписи у каждого значения. #}
-  <div class="row g-2 small text-body-secondary fw-semibold px-3 d-none d-md-flex">
-    <div class="col-md-5">Позиция</div>
-    <div class="col-md-2">Нужно</div>
-    <div class="col-md-2">На складе</div>
-  </div>
 
   {% for g in groups %}
     {% if g.folder or g.lines or not folders %}
-      <section class="mb-3">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-1">
-          <h2 class="h6 mb-0 text-break">
-            {% if g.folder %}📁 {{ g.folder.name }}{% else %}Без папки{% endif %}
-            <span class="text-body-secondary fw-normal">· {{ g.lines|length }}</span>
+      <section class="mb-5">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-[15px] break-words">
+            {% if g.folder %}▸ {{ g.folder.name }}{% else %}Без папки{% endif %}
+            <span class="text-ink-soft">· {{ g.lines|length }}</span>
           </h2>
           {% if can_edit and g.folder %}
             <details>
-              <summary class="small">Папка: переименовать, удалить</summary>
-              <form method="post" action="{% url 'bom_folder_rename' kind oid g.folder.pk %}" class="d-flex gap-2 mt-2"
+              <summary class="cursor-pointer font-pixel text-[12px] text-ink-soft">Папка: переименовать, удалить</summary>
+              <form method="post" action="{% url 'bom_folder_rename' kind oid g.folder.pk %}" class="mt-2 flex gap-2"
                     hx-post="{% url 'bom_folder_rename' kind oid g.folder.pk %}" hx-target="#bom" hx-swap="outerHTML">
                 {% csrf_token %}
-                <input type="text" name="name" value="{{ g.folder.name }}" maxlength="100" required class="form-control form-control-sm" aria-label="Новое название папки">
-                <button class="btn btn-outline-primary btn-sm" type="submit">Сохранить</button>
+                <input type="text" name="name" value="{{ g.folder.name }}" maxlength="100" required aria-label="Новое название папки">
+                <button class="px-btn px-btn-sm" type="submit">Сохранить</button>
               </form>
               {% if not g.lines %}
                 <form method="post" action="{% url 'bom_folder_delete' kind oid g.folder.pk %}" class="mt-2"
                       hx-post="{% url 'bom_folder_delete' kind oid g.folder.pk %}" hx-target="#bom" hx-swap="outerHTML"
                       hx-confirm="Удалить пустую папку «{{ g.folder.name }}»?">
                   {% csrf_token %}
-                  <button class="btn btn-outline-danger btn-sm" type="submit">Удалить папку</button>
+                  <button class="px-btn px-btn-sm px-btn-danger" type="submit">Удалить папку</button>
                 </form>
               {% else %}
-                <p class="small text-body-secondary mt-2 mb-0">Удалить можно только пустую папку.</p>
+                <p class="mt-2 text-[13px] text-ink-soft">Удалить можно только пустую папку.</p>
               {% endif %}
             </details>
           {% endif %}
         </div>
-        <div class="list-group">
+
+        <div class="px-table-wrap">
+          {# Заголовки столбцов — только на широком экране; на телефоне подписи у каждого значения. #}
+          <div class="hidden grid-cols-[minmax(0,5fr)_6rem_7rem_minmax(0,4fr)] gap-x-3 bg-head px-3 py-2 font-pixel text-[12px] text-head-ink md:grid">
+            <span>Позиция</span><span>Нужно</span><span>На складе</span><span></span>
+          </div>
           {% for line in g.lines %}
             {% include "projects/_bom_line.html" %}
           {% empty %}
-            <div class="list-group-item small text-body-secondary">{% if g.folder %}Папка пуста.{% else %}BOM пока пуст.{% endif %}</div>
+            <p class="px-3 py-3 text-[14px] text-ink-soft">{% if g.folder %}Папка пуста.{% else %}BOM пока пуст.{% endif %}</p>
           {% endfor %}
         </div>
       </section>

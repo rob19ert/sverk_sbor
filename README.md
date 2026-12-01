@@ -94,7 +94,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 - Программа Tailwind скачивается при сборке образа с GitHub; версия и контрольная сумма
   записаны в `Dockerfile`. Обновлять — поменяв обе строки.
 - Витрина всех деталей дизайна — `/styleguide/` (только администратор).
-- Страницы, ещё не переведённые на новый дизайн, используют `templates/base_legacy.html` (Bootstrap).
+- Темы разделов и картинки-сцены — `apps/core/themes.py` (там же инструкция, как добавить сцену разделу).
 
 ## 4. Где смотреть логи
 
@@ -121,6 +121,7 @@ templates/       HTML-шаблоны (base.html — общий каркас ст
 static/css/src/ исходник стилей Tailwind (app.css)
 static/fonts/    пиксельный шрифт Home Video (лицензия CC0)
 static/img/scenes/ иллюстрации тем: *-wide (ноутбук) и *-tall (телефон)
-static/vendor/   HTMX, сканер QR и (временно) Bootstrap — хранятся локально
+static/vendor/   HTMX и сканер QR — хранятся локально
+images/          исходники картинок и снимки макетов из Figma (не в git)
 docs/TZ.md       техническое задание
 ```

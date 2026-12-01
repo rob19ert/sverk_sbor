@@ -1,7 +1,0 @@
-{% if page.has_other_pages %}
-  <nav class="d-flex flex-wrap justify-content-center align-items-center gap-2 mt-3" aria-label="Страницы">
-    {% if page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?{{ filter_query }}{% if filter_query %}&amp;{% endif %}page={{ page.previous_page_number }}">← Назад</a>{% endif %}
-    <span class="small">Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
-    {% if page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?{{ filter_query }}{% if filter_query %}&amp;{% endif %}page={{ page.next_page_number }}">Дальше →</a>{% endif %}
-  </nav>
-{% endif %}

@@ -2,7 +2,7 @@
 from django.urls import NoReverseMatch, reverse
 
 from .permissions import is_admin
-from .themes import theme_for
+from .themes import theme_context, theme_for
 
 # «Главная» в меню не показываем: адрес / открывает «Задачи» (до шага 10).
 MENU_ITEMS = [
@@ -29,7 +29,7 @@ def menu(request):
         "menu_items": items,
         "menu_active": _active(request, items),
         # Тема оформления раздела (apps/core/themes.py). View может задать свою — она главнее.
-        "theme": theme_for(request),
+        **theme_context(theme_for(request)),
     }
 
 

@@ -34,6 +34,9 @@ venv/
 /staticfiles/
 *.log
 
+# Исходники картинок и снимки макетов из Figma (в проект идут сжатые сцены static/img/scenes)
+/images/
+
 # Редакторы и система
 .vscode/
 .idea/

@@ -27,8 +27,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # Сторонние библиотеки
-    "crispy_forms",
-    "crispy_bootstrap5",
     "django_htmx",
     "simple_history",
     # Приложения портала
@@ -126,11 +124,7 @@ KB_FILES_ROOT = env.path("KB_FILES_ROOT", default=BASE_DIR / "private" / "kb")
 # X-Accel-Redirect: <префикс><путь файла>. Пусто — файл отдаёт сам Django (разработка).
 KB_ACCEL_REDIRECT_PREFIX = env("KB_ACCEL_REDIRECT_PREFIX", default="")
 
-# Формы в стиле Bootstrap 5.
-CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
-CRISPY_TEMPLATE_PACK = "bootstrap5"
-
-# Сообщения Django -> цвета Bootstrap (error -> красный "danger").
+# Тег сообщения об ошибке — "danger" (класс px-message-danger в static/css/src/app.css).
 from django.contrib.messages import constants as message_constants  # noqa: E402
 
 MESSAGE_TAGS = {message_constants.ERROR: "danger"}

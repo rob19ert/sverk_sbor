@@ -1,20 +1,15 @@
-{% extends "base_legacy.html" %}
-{% load crispy_forms_tags %}
+{% extends "base.html" %}
 {% block title %}Вход{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-sm-8 col-md-6 col-lg-4">
-    <div class="card shadow-sm mt-4">
-      <div class="card-body">
-        <h1 class="h4 mb-3 text-center">Сборочный отдел</h1>
-        <form method="post">
-          {% csrf_token %}
-          {{ form|crispy }}
-          <input type="hidden" name="next" value="{{ next }}">
-          <button type="submit" class="btn btn-primary w-100">Войти</button>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
+{# Вход — в «Мастерской у окна»: окно по центру, вокруг видна сцена. #}
+<section class="px-window mx-auto mt-6 max-w-md md:mt-16">
+  <h1 class="text-[30px] md:text-[38px]">Сборочный отдел</h1>
+  <p class="px-subtitle">Вход на портал</p>
+  <form method="post" class="mt-6">
+    {% csrf_token %}
+    {% include "ui/form.html" with form=form %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="px-btn px-btn-primary mt-6 w-full">Войти</button>
+  </form>
+</section>
 {% endblock %}

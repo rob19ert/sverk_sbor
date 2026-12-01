@@ -1,20 +1,15 @@
-{% extends "base_legacy.html" %}
-{% load crispy_forms_tags %}
+{% extends "base.html" %}
 {% block title %}Регистрация{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-sm-10 col-md-7 col-lg-5">
-    <div class="card shadow-sm mt-2">
-      <div class="card-body">
-        <h1 class="h4 mb-2">Здравствуйте, {{ invitation.full_name }}!</h1>
-        <p class="text-body-secondary">Придумайте логин и пароль для входа на портал сборочного отдела.</p>
-        <form method="post">
-          {% csrf_token %}
-          {{ form|crispy }}
-          <button type="submit" class="btn btn-primary w-100">Создать учётную запись</button>
-        </form>
-      </div>
-    </div>
-  </div>
+<div class="mx-auto max-w-lg">
+  <section class="px-window px-window-solid">
+    <h1 class="text-[26px] break-words md:text-[32px]">Здравствуйте, {{ invitation.full_name }}!</h1>
+    <p class="mt-3 text-ink-soft">Придумайте логин и пароль для входа на портал сборочного отдела.</p>
+    <form method="post" class="mt-5">
+      {% csrf_token %}
+      {% include "ui/form.html" with form=form %}
+      <button type="submit" class="px-btn px-btn-primary mt-6 w-full">Создать учётную запись</button>
+    </form>
+  </section>
 </div>
 {% endblock %}

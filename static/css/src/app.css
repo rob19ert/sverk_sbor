@@ -71,6 +71,10 @@
   --t-btn2-edge: #a47f56;                     /* … ребро */
   --t-btn2-ink: #302118;
   --t-outline: #302118;                       /* тёмный контур кнопок */
+  --t-field-ink: var(--t-ink);                /* текст в поле ввода (у светлых полей — тёмный) */
+  --t-tab-active: var(--t-btn2);              /* выбранная вкладка */
+  --t-tab-active-ink: var(--t-btn2-ink);
+  --t-scene-focus: center;                    /* какая часть сцены видна в полосе на телефоне */
   --t-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1H7v1H6v1H5v1H3V3H2V2H1V1H0z' fill='%23302118'/%3E%3C/svg%3E");
 
   color-scheme: dark;
@@ -156,6 +160,137 @@
   color-scheme: dark;
 }
 
+/* Темы второго набора макетов: тёмные окна, светлые поля ввода и кнопки,
+   на телефоне сцена — полоса сверху (BANNER_THEMES в apps/core/themes.py). */
+[data-theme="projects"],
+[data-theme="kb"],
+[data-theme="staff"],
+[data-theme="settings"] {
+  --t-field: #e9dec8;
+  --t-field-ink: #2a241c;
+  --t-btn2: #e4d9c7;
+  --t-btn2-edge: #8c8270;
+  --t-btn2-ink: #2a241c;
+  --t-outline: #17140f;
+  --t-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1H7v1H6v1H5v1H3V3H2V2H1V1H0z' fill='%232a241c'/%3E%3C/svg%3E");
+  --t-accent: #f2b363;
+  --t-nav-active: #f2b363;
+  --t-win-line-w: 1px;
+  color-scheme: dark;
+}
+
+/* «Проекты» — тёплая оливковая, золотые рамки. */
+[data-theme="projects"] {
+  --t-page: #2d2a21;
+  --t-scene-wide: url("../img/scenes/projects-wide.webp");
+  --t-scene-tall: url("../img/scenes/projects-wide.webp");
+  --t-scene-focus: 78% center;
+  --t-nav: #2d2a21;
+  --t-nav-line: rgb(177 147 95 / 0.5);
+  --t-nav-text: #f4ead4;
+  --t-win-base: rgb(30 27 20 / 0.8);
+  --t-win-solid: rgb(30 27 20 / 0.92);
+  --t-win: rgb(60 52 36 / 0.25);
+  --t-win-line: #b1935f;
+  --t-ink: #f4ead4;
+  --t-ink-soft: #d9ccb0;
+  --t-alert: #ffa58f;
+  --t-line: rgb(177 147 95 / 0.4);
+  --t-head: rgb(241 194 124 / 0.88);
+  --t-head-ink: #2a2218;
+  --t-chip: #4a4130;
+  --t-card: rgb(45 42 33 / 0.92);
+  --t-card-line: rgb(177 147 95 / 0.65);
+  --t-field-line: #b1935f;
+  --t-tab-active: #f1c27c;
+  --t-tab-active-ink: #2a2218;
+}
+
+/* «База знаний» — сливовая библиотека. */
+[data-theme="kb"] {
+  --t-page: #2a1f27;
+  --t-scene-wide: url("../img/scenes/kb-wide.webp");
+  --t-scene-tall: url("../img/scenes/kb-wide.webp");
+  --t-scene-focus: 72% center;
+  --t-nav: #31242d;
+  --t-nav-line: rgb(183 154 172 / 0.5);
+  --t-nav-text: #f6e9ef;
+  --t-win-base: rgb(40 26 35 / 0.8);
+  --t-win-solid: rgb(40 26 35 / 0.93);
+  --t-win: rgb(80 50 65 / 0.2);
+  --t-win-line: #b79aac;
+  --t-ink: #f6e9ef;
+  --t-ink-soft: #dcc6d2;
+  --t-alert: #ffb0a0;
+  --t-line: rgb(183 154 172 / 0.4);
+  --t-head: rgb(223 188 208 / 0.9);
+  --t-head-ink: #2b1f27;
+  --t-chip: #4d3644;
+  --t-card: rgb(49 36 45 / 0.92);
+  --t-card-line: rgb(183 154 172 / 0.55);
+  --t-field-line: #b79aac;
+  --t-tab-active: #dfbcd0;
+  --t-tab-active-ink: #2b1f27;
+}
+
+/* «Сотрудники» — зелёная раздевалка. */
+[data-theme="staff"] {
+  --t-page: #26302a;
+  --t-scene-wide: url("../img/scenes/staff-wide.webp");
+  --t-scene-tall: url("../img/scenes/staff-wide.webp");
+  --t-scene-focus: 28% center;
+  --t-nav: #232c27;
+  --t-nav-line: rgb(169 197 154 / 0.45);
+  --t-nav-text: #f2f0e0;
+  --t-win-base: rgb(28 38 31 / 0.82);
+  --t-win-solid: rgb(28 38 31 / 0.93);
+  --t-win: rgb(56 68 56 / 0.2);
+  --t-win-line: #a9c59a;
+  --t-ink: #f2f0e0;
+  --t-ink-soft: #cfd8c4;
+  --t-alert: #ffb3a0;
+  --t-line: rgb(169 197 154 / 0.4);
+  --t-head: rgb(202 221 176 / 0.9);
+  --t-head-ink: #1f2a1f;
+  --t-chip: #caddb0;
+  --t-card: rgb(56 68 56 / 0.92);
+  --t-card-line: rgb(169 197 154 / 0.5);
+  --t-field-line: #a9c59a;
+  --t-tab-active: #caddb0;
+  --t-tab-active-ink: #1f2a1f;
+}
+/* Плашки ролей в «Сотрудниках» светлые — текст в них тёмный. */
+[data-theme="staff"] .px-chip {
+  color: #1f2a1f;
+}
+
+/* «Настройки» — тёмно-синяя радиорубка. */
+[data-theme="settings"] {
+  --t-page: #18222d;
+  --t-scene-wide: url("../img/scenes/settings-wide.webp");
+  --t-scene-tall: url("../img/scenes/settings-wide.webp");
+  --t-scene-focus: 18% center;
+  --t-nav: #192531;
+  --t-nav-line: rgb(127 151 168 / 0.5);
+  --t-nav-text: #f2ead8;
+  --t-win-base: rgb(20 30 40 / 0.85);
+  --t-win-solid: rgb(20 30 40 / 0.94);
+  --t-win: rgb(30 45 60 / 0.2);
+  --t-win-line: #7f97a8;
+  --t-ink: #f2ead8;
+  --t-ink-soft: #c6cfd6;
+  --t-alert: #ffb08a;
+  --t-line: rgb(127 151 168 / 0.4);
+  --t-head: rgb(201 214 224 / 0.9);
+  --t-head-ink: #18222d;
+  --t-chip: #2c3d4e;
+  --t-card: rgb(25 37 49 / 0.9);
+  --t-card-line: rgb(127 151 168 / 0.5);
+  --t-field-line: #7f97a8;
+  --t-tab-active: #c9d6e0;
+  --t-tab-active-ink: #18222d;
+}
+
 /* ---------------------------------------------------------------------------
    2. Классы Tailwind из переменных тем: bg-win, text-ink, border-line и т.д.
    --------------------------------------------------------------------------- */
@@ -229,6 +364,19 @@
     }
   }
 
+  /* Темы второго набора: на телефоне сцена — полоса под шапкой, ниже сплошной фон,
+     окно страницы заходит на полосу снизу (как в макетах). */
+  @media (max-width: 767.98px) {
+    html[data-banner] body::before {
+      position: absolute;
+      inset: 54px 0 auto 0;
+      height: 290px;
+      background-image: var(--t-scene-wide);
+      background-position: var(--t-scene-focus);
+      mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    }
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-pixel font-normal leading-tight text-ink;
   }
@@ -255,15 +403,16 @@
   input:where(:not([type="checkbox"], [type="radio"], [type="file"], [type="submit"], [type="button"], [type="hidden"], [type="range"], [type="color"])),
   select,
   textarea {
-    @apply block w-full border bg-field px-3 py-2 font-sans text-[15px] text-ink;
+    @apply block w-full border bg-field px-3 py-2 font-sans text-[15px];
+    color: var(--t-field-ink);
     border-color: var(--t-field-line);
     border-radius: 0;
     min-height: 40px;
   }
   input::placeholder,
   textarea::placeholder {
-    color: var(--t-ink-soft);
-    opacity: 0.75;
+    color: var(--t-field-ink);
+    opacity: 0.55;
   }
   input:focus-visible,
   select:focus-visible,
@@ -341,7 +490,7 @@
     bottom: -6px;
     z-index: -1;
     background: var(--t-win-base);
-    border: var(--t-win-line-w) solid var(--t-win-line);
+    border: var(--t-win-line-w) solid color-mix(in srgb, color-mix(in oklab, var(--t-win-line) 75%, #000) 50%, transparent);
   }
   @media (min-width: 768px) {
     .px-window { padding: 20px; }
@@ -429,6 +578,24 @@
     outline-offset: -1px;
   }
 
+  /* Цветные плашки: статусы проектов, роли. */
+  .px-chip-violet { background: #d5c6e5; color: #2a2230; }
+  .px-chip-green { background: #abccad; color: #1f2a20; }
+  .px-chip-amber { background: #f1c27c; color: #2a2218; }
+  .px-chip-red { background: #f1bea9; color: #3a1e16; }
+  .px-chip-blue { background: #b9cde0; color: #18222d; }
+  .px-chip-gray { background: #cfc8bb; color: #2a241c; }
+
+  /* Полоса прогресса («Выполнено 2 из 6 этапов»). */
+  .px-progress {
+    @apply block h-1.5 w-full;
+    background: rgb(160 150 130 / 0.45);
+  }
+  .px-progress > span {
+    @apply block h-full;
+    background: #a8cdac;
+  }
+
   /* Счётчик на пункте меню. */
   .px-badge {
     @apply inline-flex min-w-5 items-center justify-center px-1 font-sans text-[11px] leading-5 font-bold;
@@ -485,10 +652,35 @@
     border-color: var(--color-primary);
   }
   .px-tab[aria-current="page"] {
-    background: var(--t-btn2);
-    color: var(--t-btn2-ink);
+    background: var(--t-tab-active);
+    color: var(--t-tab-active-ink);
     border-color: var(--t-outline);
     box-shadow: inset -4px -4px 0 0 var(--t-btn2-edge);
+  }
+
+  /* Переключатель из радиокнопок, похожий на вкладки (тип записи базы знаний). */
+  .px-segment {
+    @apply flex flex-wrap gap-2;
+  }
+  .px-segment input {
+    @apply sr-only;
+  }
+  .px-segment label {
+    @apply inline-flex cursor-pointer items-center font-pixel text-[12px] text-ink;
+    min-height: 40px;
+    padding: 8px 16px 11px 14px;
+    border: 1px solid var(--t-win-line);
+    background: var(--t-card);
+  }
+  .px-segment input:checked + label {
+    background: var(--t-tab-active);
+    color: var(--t-tab-active-ink);
+    border-color: var(--t-outline);
+    box-shadow: inset -4px -4px 0 0 var(--t-btn2-edge);
+  }
+  .px-segment input:focus-visible + label {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   /* Сообщения («Сохранено», «Ошибка»): цветная полоса слева. */
@@ -640,6 +832,35 @@
     color: var(--t-nav-active);
   }
 
+  /* Верхнее меню ноутбука: выбранный раздел подчёркнут полосой. */
+  .px-nav-tab {
+    @apply relative inline-flex h-full items-center font-pixel text-[13px] whitespace-nowrap no-underline;
+    color: var(--t-nav-text);
+  }
+  .px-nav-tab:hover {
+    text-decoration: none;
+    color: var(--t-nav-active);
+  }
+  .px-nav-tab[aria-current="page"] {
+    color: var(--t-nav-active);
+  }
+  .px-nav-tab[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 9px;
+    height: 3px;
+    background: var(--t-nav-active);
+  }
+  /* Кнопка «Выйти» в шапке — светлая во всех темах. */
+  .px-btn-light {
+    background: #e4d9c7;
+    color: #241f1a;
+    border-color: #17140f;
+    box-shadow: inset -3px -3px 0 0 #8c8270;
+  }
+
   /* Всплывающее окно (<dialog>). */
   .px-dialog {
     width: min(560px, calc(100vw - 24px));
@@ -648,6 +869,21 @@
   .px-dialog > .px-window::before {
     background: var(--t-win-solid);
   }
+  .px-dialog-lg {
+    width: min(760px, calc(100vw - 24px));
+  }
+  .px-dialog {
+    overflow-y: auto;
+  }
+  /* Крестик «закрыть» во вкладываемых в окно частях: виден только внутри <dialog>
+     (та же часть открывается и отдельной страницей, если HTMX не сработал). */
+  .px-modal-close {
+    display: none;
+  }
+  dialog .px-modal-close {
+    display: inline-flex;
+  }
+
   /* Боковое меню телефона — тот же <dialog>, но прижат к правому краю. */
   .px-drawer {
     margin: 0 0 0 auto;

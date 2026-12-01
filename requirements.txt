@@ -7,9 +7,6 @@ Django==5.2.19
 django-environ==0.14.0
 # Драйвер PostgreSQL (binary — уже собранный, без компилятора).
 psycopg[binary]==3.3.9
-# Красивые формы в стиле Bootstrap.
-django-crispy-forms==2.7
-crispy-bootstrap5==2026.9
 # Удобная работа с HTMX-запросами на стороне Django.
 django-htmx==1.29.0
 # Обработка фото каталога: проверка формата, уменьшение, миниатюры.

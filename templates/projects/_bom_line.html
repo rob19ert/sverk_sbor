@@ -1,51 +1,47 @@
-{# Строка BOM. Переменные: line, kind, oid, can_edit. #}
-<div class="list-group-item{% if line.item.is_discontinued %} list-group-item-warning{% elif line.item.is_archived %} list-group-item-secondary{% endif %}">
-  <div class="row g-2 align-items-center">
-    <div class="col-12 col-md-5 text-break">
-      <a href="{% url 'item_detail' line.item.pk %}">{{ line.item.name }}</a>
-      {% if line.note %}<br><small class="text-body-secondary">{{ line.note }}</small>{% endif %}
+{# Строка BOM. Переменные: line, kind, oid, can_edit. Наименование — обычным шрифтом (номиналы). #}
+{# data-problem / data-short — отметки для тестов и подсветки, не зависят от оформления. #}
+<div class="border-t border-line px-3 py-3 first:border-t-0{% if line.item.is_discontinued or line.item.is_archived %} bg-card{% endif %}"{% if line.item.is_discontinued %} data-problem="discontinued"{% elif line.item.is_archived %} data-problem="archived"{% endif %}>
+  <div class="grid grid-cols-2 items-center gap-x-3 gap-y-2 md:grid-cols-[minmax(0,5fr)_6rem_7rem_minmax(0,4fr)]">
+    <div class="col-span-2 min-w-0 break-words md:col-span-1">
+      <a href="{% url 'item_detail' line.item.pk %}" class="font-semibold text-ink">{{ line.item.name }}</a>
+      {% if line.note %}<span class="block text-[13px] text-ink-soft">{{ line.note }}</span>{% endif %}
     </div>
-    <div class="col-6 col-md-2">
-      <span class="small text-body-secondary d-md-none">Нужно:</span> {{ line.quantity }}
-    </div>
-    <div class="col-6 col-md-2">
-      <span class="small text-body-secondary d-md-none">На складе:</span>
-      <span class="{% if line.is_short %}text-danger fw-semibold{% endif %}">{{ line.stock }}</span>
-    </div>
+    <div><span class="px-label md:hidden">Нужно: </span>{{ line.quantity }}</div>
+    <div><span class="px-label md:hidden">На складе: </span><span{% if line.is_short %} class="font-semibold text-alert" data-short{% endif %}>{{ line.stock }}</span></div>
     {% if can_edit %}
-      <div class="col-12 col-md-3 d-flex flex-wrap gap-1 justify-content-md-end">
-        <a class="btn btn-outline-secondary btn-sm" href="{% url 'bom_line_edit' kind oid line.pk %}"
+      <div class="col-span-2 flex flex-wrap gap-2 md:col-span-1 md:justify-end">
+        <a class="px-btn px-btn-sm" href="{% url 'bom_line_edit' kind oid line.pk %}"
            hx-get="{% url 'bom_line_edit' kind oid line.pk %}" hx-target="#bom-modal-body"
-           data-bs-toggle="modal" data-bs-target="#bom-modal">Изменить</a>
-        <a class="btn btn-outline-secondary btn-sm" href="{% url 'bom_line_move' kind oid line.pk %}"
+           data-dialog-open="bom-modal">Изменить</a>
+        <a class="px-btn px-btn-sm" href="{% url 'bom_line_move' kind oid line.pk %}"
            hx-get="{% url 'bom_line_move' kind oid line.pk %}" hx-target="#bom-modal-body"
-           data-bs-toggle="modal" data-bs-target="#bom-modal">В папку</a>
-        <form method="post" action="{% url 'bom_line_delete' kind oid line.pk %}" class="m-0"
+           data-dialog-open="bom-modal">В папку</a>
+        <form method="post" action="{% url 'bom_line_delete' kind oid line.pk %}"
               hx-post="{% url 'bom_line_delete' kind oid line.pk %}" hx-target="#bom" hx-swap="outerHTML"
               hx-confirm="Удалить строку «{{ line.item.name }}»?">
           {% csrf_token %}
-          <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Удалить строку «{{ line.item.name }}»">Удалить</button>
+          <button class="px-btn px-btn-sm px-btn-danger" type="submit" aria-label="Удалить строку «{{ line.item.name }}»">Удалить</button>
         </form>
       </div>
     {% endif %}
   </div>
 
   {% if line.item.is_discontinued %}
-    <div class="small mt-2 d-flex flex-wrap align-items-center gap-2">
-      <span>
-        <strong>Снят с производства</strong>, замена:
+    <div class="mt-2 flex flex-wrap items-center gap-2 text-[14px]">
+      <span class="px-chip px-chip-red">Снят с производства</span>
+      <span>замена:
         {% if line.item.replacement %}<a href="{% url 'item_detail' line.item.replacement.pk %}">{{ line.item.replacement.name }}</a>{% else %}не указана{% endif %}
       </span>
       {% if can_edit and line.item.replacement %}
-        <form method="post" action="{% url 'bom_line_replace' kind oid line.pk %}" class="m-0"
+        <form method="post" action="{% url 'bom_line_replace' kind oid line.pk %}"
               hx-post="{% url 'bom_line_replace' kind oid line.pk %}" hx-target="#bom" hx-swap="outerHTML"
               hx-confirm="Заменить «{{ line.item.name }}» на «{{ line.item.replacement.name }}»? Количество и примечание сохранятся.">
           {% csrf_token %}
-          <button class="btn btn-warning btn-sm" type="submit">Заменить на аналог</button>
+          <button class="px-btn px-btn-sm px-btn-primary" type="submit">Заменить на аналог</button>
         </form>
       {% endif %}
     </div>
   {% elif line.item.is_archived %}
-    <div class="small mt-2"><strong>В архиве каталога.</strong></div>
+    <p class="mt-2"><span class="px-chip px-chip-gray">В архиве каталога</span></p>
   {% endif %}
 </div>

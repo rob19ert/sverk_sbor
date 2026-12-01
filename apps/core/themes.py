@@ -2,9 +2,9 @@
 
 Цвета и картинки тем — в static/css/src/app.css (блоки [data-theme="..."]).
 Чтобы дать разделу свою сцену:
-  1. положить картинки static/img/scenes/<тема>-wide.webp (ноутбук) и <тема>-tall.webp (телефон);
+  1. положить картинку static/img/scenes/<тема>-wide.webp (и <тема>-tall.webp, если сцена во весь экран телефона);
   2. добавить блок [data-theme="<тема>"] в app.css;
-  3. добавить тему в THEMES и приложение в APP_THEMES ниже.
+  3. добавить тему в THEMES и приложение в APP_THEMES (или адрес в URL_THEMES) ниже.
 """
 
 # Название темы → подпись (для витрины /styleguide/).
@@ -12,25 +12,51 @@ THEMES = {
     "workshop": "Мастерская у окна",
     "mail": "Почта смены",
     "night": "Ночная смена",
+    "projects": "Проекты",
+    "kb": "База знаний",
+    "staff": "Сотрудники",
+    "settings": "Настройки",
 }
 
 DEFAULT_THEME = "workshop"
+
+# Темы, у которых на телефоне сцена — полоса сверху, а ниже сплошной фон (макеты 2-го набора).
+# У остальных сцена во весь экран телефона (отдельная вертикальная картинка *-tall).
+BANNER_THEMES = {"projects", "kb", "staff", "settings"}
 
 # Приложение (модуль, где лежит view страницы) → тема.
 # Всё, чего здесь нет, — в теме по умолчанию.
 APP_THEMES = {
     "apps.catalog": "mail",
     "apps.stock": "night",  # склад, сканер, страница коробки /b/<код>
+    "apps.projects": "projects",
+    "apps.kb": "kb",
+    "apps.accounts": "staff",
+}
+
+# Отдельные адреса (имя url) → тема. Главнее APP_THEMES.
+URL_THEMES = {
+    "portal_settings": "settings",
 }
 
 
 def theme_for(request):
-    """Тема для текущей страницы — по приложению, к которому относится её адрес."""
+    """Тема для текущей страницы — по адресу или по приложению, к которому он относится."""
     match = getattr(request, "resolver_match", None)
     if match is None:
         return DEFAULT_THEME
+    if match.url_name in URL_THEMES:
+        return URL_THEMES[match.url_name]
+    # Этапы по умолчанию правятся из «Настроек» — и выглядят как настройки.
+    if match.url_name == "stage_editor" and match.kwargs.get("kind") == "default":
+        return "settings"
     module = getattr(match.func, "__module__", "") or ""
     for app, theme in APP_THEMES.items():
         if module == app or module.startswith(app + "."):
             return theme
     return DEFAULT_THEME
+
+
+def theme_context(theme):
+    """Переменные шаблона для темы: theme и theme_banner (сцена полосой на телефоне)."""
+    return {"theme": theme, "theme_banner": theme in BANNER_THEMES}

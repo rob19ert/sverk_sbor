@@ -1,19 +1,21 @@
-{% extends "base_legacy.html" %}
-{% load crispy_forms_tags people %}
+{% extends "base.html" %}
+{% load people %}
 {% block title %}Роли сотрудника{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <h1 class="h4 mb-3">Роли: {{ target|person }}</h1>
-    <form method="post" class="card card-body shadow-sm">
+<div class="mx-auto max-w-2xl">
+  <a href="{% url 'staff_list' %}" class="px-back">← Сотрудники</a>
+  <section class="px-window px-window-solid mt-2">
+    <h1>Роли</h1>
+    <p class="px-subtitle break-words">{{ target|person }}</p>
+    <form method="post" class="mt-5">
       {% csrf_token %}
-      {{ form|crispy }}
-      <p class="small text-body-secondary">Если ролей несколько, права складываются.</p>
-      <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">Сохранить</button>
-        <a href="{% url 'staff_list' %}" class="btn btn-outline-secondary">Назад</a>
+      {% include "ui/form.html" with form=form %}
+      <p class="mt-4 text-[13px] text-ink-soft">Если ролей несколько, права складываются.</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="submit" class="px-btn px-btn-primary">Сохранить</button>
+        <a href="{% url 'staff_list' %}" class="px-btn">Назад</a>
       </div>
     </form>
-  </div>
+  </section>
 </div>
 {% endblock %}

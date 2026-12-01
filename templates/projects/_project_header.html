@@ -1,15 +1,15 @@
 {% load people project_tags %}
-<a href="{% if project.is_closed %}{% url 'projects_archive' %}{% else %}{% url 'projects' %}{% endif %}" class="small">← Проекты</a>
-<h1 class="h3 mt-1 mb-2 text-break">{{ project.name }}</h1>
-<div class="d-flex flex-wrap gap-1 mb-3">
-  <span class="badge {{ project.status|status_badge }}">{{ project.get_status_display }}</span>
-  {% if project.is_verified %}<span class="badge text-bg-success">✓ Проверено: {{ project.verified_by|person }}, {{ project.verified_at|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
-  {% if project.is_overdue %}<span class="badge text-bg-danger">дедлайн прошёл</span>{% endif %}
+{# Шапка проекта внутри окна: название, статусы, вкладки. #}
+<h1 class="break-words">{{ project.name }}</h1>
+<div class="mt-3 flex flex-wrap gap-2">
+  <span class="px-chip {{ project.status|status_chip }}">{{ project.get_status_display }}</span>
+  {% if project.is_verified %}<span class="px-chip px-chip-green">✓ Проверено: {{ project.verified_by|person }}, {{ project.verified_at|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}
+  {% if project.is_overdue %}<span class="px-chip px-chip-red">дедлайн прошёл</span>{% endif %}
 </div>
-<ul class="nav nav-tabs mb-3">
-  <li class="nav-item"><a class="nav-link{% if tab == 'overview' %} active{% endif %}" href="{% url 'project_detail' project.pk %}">Проект</a></li>
+<nav class="px-tabs mt-5" aria-label="Разделы проекта">
+  <a class="px-tab" href="{% url 'project_detail' project.pk %}"{% if tab == 'overview' %} aria-current="page"{% endif %}>Проект</a>
   {% if show_bom %}{# BOM — только руководителю и администратору #}
-    <li class="nav-item"><a class="nav-link{% if tab == 'bom' %} active{% endif %}" href="{% url 'bom_page' 'project' project.pk %}">BOM</a></li>
+    <a class="px-tab" href="{% url 'bom_page' 'project' project.pk %}"{% if tab == 'bom' %} aria-current="page"{% endif %}>BOM</a>
   {% endif %}
-  <li class="nav-item"><a class="nav-link{% if tab == 'history' %} active{% endif %}" href="{% url 'project_history' project.pk %}">История</a></li>
-</ul>
+  <a class="px-tab" href="{% url 'project_history' project.pk %}"{% if tab == 'history' %} aria-current="page"{% endif %}>История</a>
+</nav>

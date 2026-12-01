@@ -57,18 +57,6 @@ def add_comment(obj, user, text, label=""):
     )
 
 
-# ВРЕМЕННО, на время перехода на новый дизайн: записи, чьи страницы уже переведены,
-# получают блок комментариев в новом оформлении (core/_comments.html), остальные —
-# в старом (core/_comments_legacy.html). Когда переведём проекты — убрать.
-NEW_DESIGN_TARGETS = {"tasks.task"}
-
-
-def comments_template(obj):
-    if target_label(obj) in NEW_DESIGN_TARGETS:
-        return "core/_comments.html"
-    return "core/_comments_legacy.html"
-
-
 def comments_context(obj, user, error=""):
     return {
         "target": obj,

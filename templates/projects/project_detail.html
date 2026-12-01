@@ -1,87 +1,92 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load people project_tags comments task_tags %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
-{% include "projects/_project_header.html" %}
+<div class="mx-auto max-w-5xl">
+  <a href="{% if project.is_closed %}{% url 'projects_archive' %}{% else %}{% url 'projects' %}{% endif %}" class="px-back">← Проекты</a>
 
-{# Кнопки статуса и проверки. #}
-{% if next_statuses or can_cancel or can_review or can_edit %}
-  <div class="d-flex flex-wrap gap-2 mb-3">
-    {% for s in next_statuses %}
-      <form method="post" action="{% url 'project_status' project.pk %}" class="m-0">
-        {% csrf_token %}
-        <input type="hidden" name="status" value="{{ s.value }}">
-        <button type="submit" class="btn btn-sm {% if s.value == 'done' %}btn-success{% else %}btn-outline-primary{% endif %}">→ {{ s.label }}</button>
-      </form>
-    {% endfor %}
-    {% if can_review %}
-      {% if not project.is_verified %}
-        <form method="post" action="{% url 'project_verify' project.pk %}" class="m-0">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-sm btn-outline-success">✓ Проверено</button>
-        </form>
-      {% endif %}
-      <a class="btn btn-sm btn-outline-warning" href="{% url 'project_return' project.pk %}">Вернуть в работу</a>
-    {% endif %}
-    {% if can_edit %}
-      <a class="btn btn-sm btn-outline-secondary" href="{% url 'project_edit' project.pk %}">Изменить</a>
-    {% endif %}
-    {% if can_cancel %}
-      <a class="btn btn-sm btn-outline-danger" href="{% url 'project_cancel' project.pk %}">Отменить проект</a>
-    {% endif %}
-  </div>
-  {% if done_needs_verify %}
-    <p class="small text-body-secondary">Завершить проект можно после отметки «Проверено».</p>
-  {% endif %}
-{% endif %}
+  <section class="px-window px-window-solid mt-2">
+    {% include "projects/_project_header.html" %}
 
-<div class="row g-3">
-  <div class="col-12 col-lg-5">
-    <dl class="row mb-0">
-      <dt class="col-5">Тип</dt><dd class="col-7">{{ project.get_kind_display }}</dd>
-      <dt class="col-5">Количество</dt><dd class="col-7">{{ project.quantity }} шт.</dd>
-      <dt class="col-5">Дедлайн</dt><dd class="col-7{% if project.is_overdue %} text-danger fw-semibold{% endif %}">{{ project.deadline|date:"SHORT_DATE_FORMAT" }}</dd>
-      <dt class="col-5">Руководитель</dt><dd class="col-7">{{ project.manager|person }}</dd>
-      <dt class="col-5">Шаблон</dt>
-      <dd class="col-7 text-break">{% if project.template %}<a href="{% url 'template_detail' project.template.pk %}">{{ project.template.name }}</a>{% else %}без шаблона{% endif %}</dd>
-      <dt class="col-5">Создал</dt><dd class="col-7">{{ project.created_by|person }}, {{ project.created_at|date:"SHORT_DATE_FORMAT" }}</dd>
-    </dl>
-  </div>
-
-  <div class="col-12 col-lg-7">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-      <h2 class="h5 mb-0">Этапы: выполнено {{ stages_done }} из {{ stages|length }}</h2>
-      {% if can_edit %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'stage_editor' 'project' project.pk %}">Редактировать этапы</a>{% endif %}
-    </div>
-    <ol class="list-group list-group-numbered">
-      {% for st in stages %}
-        <li class="list-group-item">
-          <div class="d-flex flex-wrap justify-content-between gap-2">
-            <a href="{% url 'stage_detail' st.pk %}" class="text-break">{{ st.name }}</a>
-            <span class="badge {{ st.status|status_badge }} align-self-start">{{ st.get_status_display }}</span>
-          </div>
-          {% if st.can_change %}
-            <div class="d-flex flex-wrap gap-1 mt-2">
-              {% for value, label in stage_statuses %}
-                {% if value != st.status %}
-                  <form method="post" action="{% url 'stage_status' st.pk %}" class="m-0">
-                    {% csrf_token %}
-                    <input type="hidden" name="status" value="{{ value }}">
-                    <button type="submit" class="btn btn-outline-secondary btn-sm">→ {{ label }}</button>
-                  </form>
-                {% endif %}
-              {% endfor %}
-            </div>
+    {# Кнопки статуса и проверки. #}
+    {% if next_statuses or can_cancel or can_review or can_edit %}
+      <div class="mt-5 flex flex-wrap gap-2">
+        {% for s in next_statuses %}
+          <form method="post" action="{% url 'project_status' project.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="{{ s.value }}">
+            <button type="submit" class="px-btn px-btn-sm{% if s.value == 'done' or s.value == 'in_progress' %} px-btn-primary{% endif %}">→ {{ s.label }}</button>
+          </form>
+        {% endfor %}
+        {% if can_review %}
+          {% if not project.is_verified %}
+            <form method="post" action="{% url 'project_verify' project.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="px-btn px-btn-sm px-btn-primary">✓ Проверено</button>
+            </form>
           {% endif %}
-        </li>
-      {% empty %}
-        <li class="list-group-item text-body-secondary">Этапов нет.</li>
-      {% endfor %}
-    </ol>
-  </div>
+          <a class="px-btn px-btn-sm" href="{% url 'project_return' project.pk %}">Вернуть в работу</a>
+        {% endif %}
+        {% if can_edit %}
+          <a class="px-btn px-btn-sm" href="{% url 'project_edit' project.pk %}">Изменить</a>
+        {% endif %}
+        {% if can_cancel %}
+          <a class="px-btn px-btn-sm px-btn-danger" href="{% url 'project_cancel' project.pk %}">Отменить проект</a>
+        {% endif %}
+      </div>
+      {% if done_needs_verify %}
+        <p class="mt-2 text-[13px] text-ink-soft">Завершить проект можно после отметки «Проверено».</p>
+      {% endif %}
+    {% endif %}
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[2fr_3fr]">
+      <dl class="px-dl content-start">
+        <dt>Тип</dt><dd>{{ project.get_kind_display }}</dd>
+        <dt>Количество</dt><dd>{{ project.quantity }} шт.</dd>
+        <dt>Дедлайн</dt><dd{% if project.is_overdue %} class="font-semibold text-alert"{% endif %}>{{ project.deadline|date:"SHORT_DATE_FORMAT" }}</dd>
+        <dt>Руководитель</dt><dd>{{ project.manager|person }}</dd>
+        <dt>Шаблон</dt>
+        <dd>{% if project.template %}<a href="{% url 'template_detail' project.template.pk %}">{{ project.template.name }}</a>{% else %}без шаблона{% endif %}</dd>
+        <dt>Создал</dt><dd>{{ project.created_by|person }}, {{ project.created_at|date:"SHORT_DATE_FORMAT" }}</dd>
+      </dl>
+
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-[18px]">Этапы: выполнено {{ stages_done }} из {{ stages|length }}</h2>
+          {% if can_edit %}<a class="px-btn px-btn-sm" href="{% url 'stage_editor' 'project' project.pk %}">Редактировать этапы</a>{% endif %}
+        </div>
+        {% with total=stages|length %}<span class="px-progress mt-3" aria-hidden="true"><span style="width: {{ stages_done|percent:total }}%"></span></span>{% endwith %}
+        <ol class="mt-4 grid gap-2">
+          {% for st in stages %}
+            <li class="px-card">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <a href="{% url 'stage_detail' st.pk %}" class="font-pixel text-[14px] break-words text-ink">{{ forloop.counter }}. {{ st.name }}</a>
+                <span class="px-chip {{ st.status|status_chip }}">{{ st.get_status_display }}</span>
+              </div>
+              {% if st.can_change %}
+                <div class="mt-3 flex flex-wrap gap-2">
+                  {% for value, label in stage_statuses %}
+                    {% if value != st.status %}
+                      <form method="post" action="{% url 'stage_status' st.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="{{ value }}">
+                        <button type="submit" class="px-btn px-btn-sm">→ {{ label }}</button>
+                      </form>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </li>
+          {% empty %}
+            <li class="text-ink-soft">Этапов нет.</li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  {% project_tasks project %}
+
+  {% comments_block project %}
 </div>
-
-{% project_tasks project %}
-
-{% comments_block project %}
 {% endblock %}

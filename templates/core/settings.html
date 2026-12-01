@@ -1,20 +1,19 @@
-{% extends "base_legacy.html" %}
-{% load crispy_forms_tags %}
+{% extends "base.html" %}
 {% block title %}Настройки портала{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <h1 class="h3 mb-3">Настройки портала</h1>
-    <form method="post" class="card card-body shadow-sm">
-      {% csrf_token %}
-      {{ form|crispy }}
-      <div><button type="submit" class="btn btn-primary">Сохранить</button></div>
-    </form>
-    <div class="card card-body shadow-sm mt-3">
-      <h2 class="h5">Этапы по умолчанию</h2>
-      <p class="small text-body-secondary">Копируются в каждый новый шаблон изделия и в проект без шаблона.</p>
-      <div><a href="{% url 'stage_editor' 'default' 0 %}" class="btn btn-outline-primary">Редактировать этапы</a></div>
-    </div>
-  </div>
-</div>
+{# Макет «Настройки»: окно по центру, вокруг видна радиорубка; на телефоне сцена полосой сверху. #}
+<section class="px-window mx-auto max-w-xl xl:mt-12">
+  <h1>Настройки портала</h1>
+  <form method="post" class="mt-6">
+    {% csrf_token %}
+    {% include "ui/form.html" with form=form %}
+    <button type="submit" class="px-btn px-btn-primary mt-4">Сохранить</button>
+  </form>
+
+  <hr class="my-6">
+
+  <h2>Этапы по умолчанию</h2>
+  <p class="mt-3 font-pixel text-[13px] text-ink-soft">Копируются в каждый новый шаблон изделия и в проект без шаблона.</p>
+  <a href="{% url 'stage_editor' 'default' 0 %}" class="px-btn px-btn-sm mt-4">Редактировать этапы</a>
+</section>
 {% endblock %}

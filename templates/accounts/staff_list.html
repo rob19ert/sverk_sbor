@@ -1,73 +1,76 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load people %}
 {% block title %}Сотрудники{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Сотрудники</h1>
-  <a href="{% url 'staff_invite' %}" class="btn btn-primary">+ Пригласить</a>
-</div>
+{# Макет «Сотрудники»: окно справа, слева видна сцена; на телефоне сцена полосой сверху. #}
+<section class="px-window xl:ml-auto xl:w-[52%]">
+  <div class="px-head">
+    <h1>Сотрудники</h1>
+    <a href="{% url 'staff_invite' %}" class="px-btn px-btn-primary">+ Пригласить</a>
+  </div>
 
-<div class="list-group mb-4">
-  {% for u in users %}
-    <div class="list-group-item{% if not u.is_active %} bg-body-secondary{% endif %}">
-      <div class="d-flex flex-wrap justify-content-between gap-1">
-        <div>
-          <strong>{{ u|person }}</strong>
-          <span class="text-body-secondary small text-break">· {{ u.username }}</span>
+  <div class="mt-5 grid gap-1">
+    {% for u in users %}
+      <div class="px-card{% if not u.is_active %} opacity-70{% endif %}">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-pixel text-[16px] break-words">{{ u|person }}</p>
+            {# Логин — обычным шрифтом: пиксельный не различает строчные и заглавные. #}
+            <p class="text-[13px] break-all text-ink-soft">{{ u.username }}</p>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            {% for g in u.groups.all %}<span class="px-chip px-chip-green">{{ g.name }}</span>{% endfor %}
+            {% if u.is_superuser %}<span class="px-chip px-chip-green">Суперпользователь</span>{% endif %}
+            {% if not u.is_active %}<span class="px-chip px-chip-red">Заблокирован</span>{% endif %}
+          </div>
         </div>
-        <div class="d-flex flex-wrap gap-1">
-          {% for g in u.groups.all %}<span class="badge text-bg-secondary">{{ g.name }}</span>{% endfor %}
-          {% if u.is_superuser %}<span class="badge text-bg-dark">суперпользователь</span>{% endif %}
-          {% if not u.is_active %}<span class="badge text-bg-danger">заблокирован</span>{% endif %}
+        <div class="mt-3 flex flex-wrap gap-2">
+          {% if u.is_active %}
+            <a class="px-btn px-btn-sm" href="{% url 'user_roles' u.pk %}">Изменить роли</a>
+            <a class="px-btn px-btn-sm" href="{% url 'user_reset_link' u.pk %}">Ссылка на сброс пароля</a>
+            {% if u != user %}
+              <a class="px-btn px-btn-sm px-btn-danger" href="{% url 'user_block' u.pk %}">Заблокировать</a>
+            {% endif %}
+          {% else %}
+            <form method="post" action="{% url 'user_unblock' u.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="px-btn px-btn-sm" onclick="return confirm('Разблокировать сотрудника?')">Разблокировать</button>
+            </form>
+          {% endif %}
         </div>
       </div>
-      <div class="d-flex flex-wrap gap-1 mt-2">
-        {% if u.is_active %}
-          <a class="btn btn-outline-secondary btn-sm" href="{% url 'user_roles' u.pk %}">Изменить роли</a>
-          <a class="btn btn-outline-secondary btn-sm" href="{% url 'user_reset_link' u.pk %}">Ссылка на сброс пароля</a>
-          {% if u != user %}
-            <a class="btn btn-outline-danger btn-sm" href="{% url 'user_block' u.pk %}">Заблокировать</a>
-          {% endif %}
-        {% else %}
-          <form method="post" action="{% url 'user_unblock' u.pk %}" class="m-0">
+    {% empty %}
+      <p class="text-ink-soft">Сотрудников пока нет.</p>
+    {% endfor %}
+  </div>
+
+  <h2 class="mt-6" id="invitations">Приглашения</h2>
+  <div class="mt-3 grid gap-1">
+    {% for inv in invitations %}
+      <div class="px-card">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <p class="font-pixel text-[15px] break-words">{{ inv.full_name }}</p>
+          {% with s=inv.status %}
+            <span class="px-chip {% if s == 'Действует' %}px-chip-amber{% elif s == 'Использовано' %}px-chip-green{% else %}px-chip-gray{% endif %}">{{ s }}</span>
+          {% endwith %}
+        </div>
+        <p class="mt-1 text-[13px] text-ink-soft">
+          Роли: {% for r in inv.roles.all %}{{ r.name }}{% if not forloop.last %}, {% endif %}{% endfor %}<br>
+          Создал: {{ inv.created_by|person }}, {{ inv.created_at|date:"SHORT_DATE_FORMAT" }}
+          · действует до {{ inv.expires_at|date:"SHORT_DATE_FORMAT" }}
+          {% if inv.user %}<br>Создан пользователь: {{ inv.user|person }}{% endif %}
+        </p>
+        {% if inv.is_valid %}
+          <form method="post" action="{% url 'invitation_cancel' inv.pk %}" class="mt-3">
             {% csrf_token %}
-            <button type="submit" class="btn btn-outline-success btn-sm"
-                    onclick="return confirm('Разблокировать сотрудника?')">Разблокировать</button>
+            <button type="submit" class="px-btn px-btn-sm px-btn-danger"
+                    onclick="return confirm('Отменить приглашение? Ссылка перестанет работать.')">Отменить</button>
           </form>
         {% endif %}
       </div>
-    </div>
-  {% empty %}
-    <div class="list-group-item text-body-secondary">Сотрудников пока нет.</div>
-  {% endfor %}
-</div>
-
-<h2 class="h4 mb-3" id="invitations">Приглашения</h2>
-<div class="list-group">
-  {% for inv in invitations %}
-    <div class="list-group-item">
-      <div class="d-flex flex-wrap justify-content-between gap-1">
-        <strong>{{ inv.full_name }}</strong>
-        {% with s=inv.status %}
-          <span class="badge {% if s == 'Действует' %}text-bg-primary{% elif s == 'Использовано' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ s }}</span>
-        {% endwith %}
-      </div>
-      <div class="small text-body-secondary mt-1">
-        Роли: {% for r in inv.roles.all %}{{ r.name }}{% if not forloop.last %}, {% endif %}{% endfor %}<br>
-        Создал: {{ inv.created_by|person }}, {{ inv.created_at|date:"SHORT_DATE_FORMAT" }}
-        · действует до {{ inv.expires_at|date:"SHORT_DATE_FORMAT" }}
-        {% if inv.user %}<br>Создан пользователь: {{ inv.user|person }}{% endif %}
-      </div>
-      {% if inv.is_valid %}
-        <form method="post" action="{% url 'invitation_cancel' inv.pk %}" class="mt-2 mb-0">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-outline-danger btn-sm"
-                  onclick="return confirm('Отменить приглашение? Ссылка перестанет работать.')">Отменить</button>
-        </form>
-      {% endif %}
-    </div>
-  {% empty %}
-    <div class="list-group-item text-body-secondary">Приглашений пока нет.</div>
-  {% endfor %}
-</div>
+    {% empty %}
+      <p class="font-pixel text-[13px] text-ink-soft">Приглашений пока нет.</p>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

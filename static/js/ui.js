@@ -1,5 +1,5 @@
 /*
-  Мелкие действия интерфейса без Bootstrap. Работает и для блоков,
+  Мелкие действия интерфейса (окна, раскрывающиеся блоки, фильтры). Работает и для блоков,
   которые подгрузил HTMX: события ловятся на всём документе.
 
   В шаблоне:
@@ -18,8 +18,9 @@
     if (opener) {
       var dialog = document.getElementById(opener.dataset.dialogOpen);
       if (dialog && typeof dialog.showModal === "function") {
-        event.preventDefault();
-        dialog.showModal();
+        // Ссылку с hx-get (содержимое окна грузит HTMX) не трогаем — переход отменит сам HTMX.
+        if (!opener.hasAttribute("hx-get")) event.preventDefault();
+        if (!dialog.open) dialog.showModal();
       }
       return;
     }
@@ -72,6 +73,15 @@
     // есть HTMX-поиск (в каталоге галочки меняют и ссылки дерева категорий).
     if (field.matches("[data-autosubmit]") && field.form) field.form.submit();
   });
+
+  // Окно с атрибутом data-reset-on-close после закрытия очищается (в следующий раз — «Загрузка…»).
+  document.addEventListener("close", function (event) {
+    var d = event.target;
+    if (d.tagName === "DIALOG" && d.dataset.resetOnClose) {
+      var body = d.querySelector("[data-dialog-body]");
+      if (body) body.innerHTML = '<p class="text-ink-soft">Загрузка…</p>';
+    }
+  }, true);
 
   // Открытое меню-«шторка» закрываем при переходе по ссылке (кнопка «назад» в браузере).
   window.addEventListener("pageshow", function () {

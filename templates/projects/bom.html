@@ -1,22 +1,28 @@
-{% extends "base_legacy.html" %}
+{% extends "base.html" %}
 {% load static %}
 {% block title %}BOM: {% if project %}{{ project.name }}{% else %}{{ template.name }}{% endif %}{% endblock %}
 {% block content %}
-{% if project %}
-  {% include "projects/_project_header.html" %}
-{% else %}
-  {% include "projects/_template_header.html" %}
-{% endif %}
-
-{% include "projects/_bom.html" %}
+<div class="mx-auto max-w-6xl">
+  {% if project %}
+    <a href="{% if project.is_closed %}{% url 'projects_archive' %}{% else %}{% url 'projects' %}{% endif %}" class="px-back">← Проекты</a>
+  {% else %}
+    <a href="{% url 'templates_list' %}" class="px-back">← Шаблоны</a>
+  {% endif %}
+  <section class="px-window px-window-solid mt-2">
+    {% if project %}
+      {% include "projects/_project_header.html" %}
+    {% else %}
+      {% include "projects/_template_header.html" %}
+    {% endif %}
+    <div class="mt-5">{% include "projects/_bom.html" %}</div>
+  </section>
+</div>
 
 {# Всплывающее окно: выбор из каталога и формы строк. Содержимое подгружает HTMX. #}
-<div class="modal fade" id="bom-modal" tabindex="-1" aria-labelledby="bom-modal-title" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
-    <div class="modal-content" id="bom-modal-body">
-      <div class="modal-body text-body-secondary">Загрузка…</div>
-    </div>
+<dialog id="bom-modal" class="px-dialog px-dialog-lg" aria-labelledby="bom-modal-title" data-reset-on-close="1">
+  <div class="px-window" id="bom-modal-body" data-dialog-body>
+    <p class="text-ink-soft">Загрузка…</p>
   </div>
-</div>
+</dialog>
 {% endblock %}
 {% block extra_js %}<script src="{% static 'js/bom.js' %}"></script>{% endblock %}

@@ -1,14 +1,30 @@
-<section id="tasks" class="mt-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-    <h2 class="h5 mb-0">Задачи{% if total %} ({{ total }}){% endif %}</h2>
-    {% if can_add %}<a class="btn btn-sm btn-primary" href="{% url 'task_create' %}?project={{ project.pk }}">+ Задача по этому проекту</a>{% endif %}
+{% load people %}
+{# Задачи проекта по этапам (тег {% project_tasks project %} на странице проекта). #}
+<section id="tasks" class="px-window px-window-solid mt-6" aria-labelledby="project-tasks-title">
+  <div class="px-head">
+    <h2 id="project-tasks-title">Задачи{% if total %} ({{ total }}){% endif %}</h2>
+    {% if can_add %}<a class="px-btn px-btn-sm px-btn-primary" href="{% url 'task_create' %}?project={{ project.pk }}">+ Задача по этому проекту</a>{% endif %}
   </div>
   {% for group in groups %}
-    <h3 class="h6 mt-3 mb-1 text-break">{{ group.title }}</h3>
-    <div class="list-group">
-      {% for task in group.tasks %}{% include "tasks/_task_item.html" with show_project=False %}{% endfor %}
+    <h3 class="mt-5 mb-2 text-[15px] break-words">{{ group.title }}</h3>
+    <div class="grid gap-1">
+      {% for task in group.tasks %}
+        <a href="{% url 'task_detail' task.pk %}" class="px-card{% if task.is_closed %} opacity-60{% endif %}">
+          <span class="flex flex-wrap items-start justify-between gap-2">
+            <span class="font-pixel text-[14px] break-words">{{ task.title }}</span>
+            <span class="flex flex-wrap gap-1">
+              {% if task.is_overdue %}<span class="px-chip px-chip-red">Просрочена</span>{% endif %}
+              <span class="px-chip">{{ task.get_status_display }}</span>
+            </span>
+          </span>
+          <span class="mt-1 block font-pixel text-[12px] text-ink-soft">
+            <span{% if task.is_overdue %} class="text-alert"{% endif %}>Срок: {{ task.deadline|date:"SHORT_DATE_FORMAT" }}</span>
+            {% for u in task.assignees.all %}{% if forloop.first %} · {% else %}, {% endif %}{{ u|person }}{% endfor %}
+          </span>
+        </a>
+      {% endfor %}
     </div>
   {% empty %}
-    <p class="text-body-secondary mb-0">Задач по проекту пока нет.</p>
+    <p class="mt-3 text-ink-soft">Задач по проекту пока нет.</p>
   {% endfor %}
 </section>

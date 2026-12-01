@@ -1,19 +1,19 @@
-{% extends "base_legacy.html" %}
-{% load crispy_forms_tags %}
+{% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <h1 class="h3 mb-3 text-break">{{ title }}</h1>
-    <form method="post" class="card card-body shadow-sm">
+<div class="mx-auto max-w-2xl">
+  <a href="{% if template %}{% url 'template_detail' template.pk %}{% else %}{% url 'templates_list' %}{% endif %}" class="px-back">← Назад</a>
+  <section class="px-window px-window-solid mt-2">
+    <h1 class="mb-5 break-words">{{ title }}</h1>
+    <form method="post">
       {% csrf_token %}
-      {{ form|crispy }}
-      {% if not template %}<p class="small text-body-secondary">Этапы по умолчанию скопируются в шаблон, их можно будет поправить.</p>{% endif %}
-      <div class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">Сохранить</button>
-        <a href="{% if template %}{% url 'template_detail' template.pk %}{% else %}{% url 'templates_list' %}{% endif %}" class="btn btn-outline-secondary">Отмена</a>
+      {% include "ui/form.html" with form=form %}
+      {% if not template %}<p class="mt-4 text-[13px] text-ink-soft">Этапы по умолчанию скопируются в шаблон, их можно будет поправить.</p>{% endif %}
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="submit" class="px-btn px-btn-primary">Сохранить</button>
+        <a href="{% if template %}{% url 'template_detail' template.pk %}{% else %}{% url 'templates_list' %}{% endif %}" class="px-btn">Отмена</a>
       </div>
     </form>
-  </div>
+  </section>
 </div>
 {% endblock %}

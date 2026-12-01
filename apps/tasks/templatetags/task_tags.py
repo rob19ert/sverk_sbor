@@ -1,7 +1,6 @@
 """Задачи в шаблонах:
 
     {% load task_tags %}
-    <span class="badge {{ task.status|task_badge }}">
     {% project_tasks project %}   — блок задач на странице проекта
 """
 from django import template
@@ -9,21 +8,6 @@ from django import template
 from apps.core.permissions import is_manager
 
 register = template.Library()
-
-COLORS = {
-    "new": "text-bg-info",
-    "in_progress": "text-bg-primary",
-    "review": "text-bg-warning",
-    "done": "text-bg-success",
-    "postponed": "text-bg-light border",
-    "cancelled": "text-bg-secondary",
-}
-
-
-@register.filter
-def task_badge(status):
-    return COLORS.get(status, "text-bg-secondary")
-
 
 @register.inclusion_tag("tasks/_project_tasks.html", takes_context=True)
 def project_tasks(context, project):

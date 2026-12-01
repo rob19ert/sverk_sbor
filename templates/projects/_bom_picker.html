@@ -1,72 +1,59 @@
 {# Окно выбора позиции. Снятые с производства и архивные сюда не попадают (bom.pickable_items). #}
 {% with kind=owner.kind oid=owner.obj.pk %}
-<div class="modal-header">
-  <h2 class="modal-title h5" id="bom-modal-title">Добавить компонент</h2>
-  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
-</div>
-<div class="modal-body">
-  <ul class="nav nav-pills mb-2">
-    {% for value, label in sections %}
-      <li class="nav-item">
-        <a class="nav-link py-1{% if value == section %} active{% endif %}"
-           href="{% url 'bom_picker' kind oid %}?section={{ value }}"
-           hx-get="{% url 'bom_picker' kind oid %}?section={{ value }}" hx-target="#bom-modal-body">{{ label }}</a>
-      </li>
+{% include "ui/_modal_head.html" with title="Добавить компонент" %}
+
+<nav class="px-tabs mt-4" aria-label="Разделы каталога">
+  {% for value, label in sections %}
+    <a class="px-tab" href="{% url 'bom_picker' kind oid %}?section={{ value }}"
+       hx-get="{% url 'bom_picker' kind oid %}?section={{ value }}" hx-target="#bom-modal-body"{% if value == section %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+<form method="get" action="{% url 'bom_picker' kind oid %}" class="mt-3"
+      hx-get="{% url 'bom_picker' kind oid %}" hx-target="#picker-results" hx-select="#picker-results" hx-swap="outerHTML"
+      hx-trigger="submit, input changed delay:400ms from:#picker-q, search from:#picker-q">
+  <input type="hidden" name="section" value="{{ section }}">
+  <input type="search" name="q" id="picker-q" value="{{ query }}" autocomplete="off"
+         placeholder="Поиск по наименованию во всём разделе" aria-label="Поиск">
+</form>
+
+<div id="picker-results" class="mt-3">
+  {% if not query %}
+    <nav class="px-crumbs mb-2" aria-label="Путь">
+      <span><a href="{% url 'bom_picker' kind oid %}?section={{ section }}"
+               hx-get="{% url 'bom_picker' kind oid %}?section={{ section }}" hx-target="#bom-modal-body">Все категории</a></span>
+      {% for crumb in breadcrumbs %}
+        <span><a href="{% url 'bom_picker' kind oid %}?section={{ section }}&category={{ crumb.pk }}"
+                 hx-get="{% url 'bom_picker' kind oid %}?section={{ section }}&category={{ crumb.pk }}" hx-target="#bom-modal-body">{{ crumb.name }}</a></span>
+      {% endfor %}
+    </nav>
+  {% endif %}
+
+  <div class="grid gap-1">
+    {% for sub in subcategories %}
+      <a class="px-card font-pixel text-[13px] break-words"
+         href="{% url 'bom_picker' kind oid %}?section={{ section }}&category={{ sub.pk }}"
+         hx-get="{% url 'bom_picker' kind oid %}?section={{ section }}&category={{ sub.pk }}" hx-target="#bom-modal-body">▸ {{ sub.name }}</a>
     {% endfor %}
-  </ul>
-
-  <form method="get" action="{% url 'bom_picker' kind oid %}" class="mb-2"
-        hx-get="{% url 'bom_picker' kind oid %}" hx-target="#picker-results" hx-select="#picker-results" hx-swap="outerHTML"
-        hx-trigger="submit, input changed delay:400ms from:#picker-q, search from:#picker-q">
-    <input type="hidden" name="section" value="{{ section }}">
-    <input type="search" name="q" id="picker-q" value="{{ query }}" class="form-control" autocomplete="off"
-           placeholder="Поиск по наименованию во всём разделе" aria-label="Поиск">
-  </form>
-
-  <div id="picker-results">
-    {% if not query %}
-      <nav aria-label="Путь">
-        <ol class="breadcrumb small mb-2">
-          <li class="breadcrumb-item">
-            <a href="{% url 'bom_picker' kind oid %}?section={{ section }}"
-               hx-get="{% url 'bom_picker' kind oid %}?section={{ section }}" hx-target="#bom-modal-body">Все категории</a>
-          </li>
-          {% for crumb in breadcrumbs %}
-            <li class="breadcrumb-item">
-              <a href="{% url 'bom_picker' kind oid %}?section={{ section }}&category={{ crumb.pk }}"
-                 hx-get="{% url 'bom_picker' kind oid %}?section={{ section }}&category={{ crumb.pk }}" hx-target="#bom-modal-body">{{ crumb.name }}</a>
-            </li>
-          {% endfor %}
-        </ol>
-      </nav>
-    {% endif %}
-
-    <div class="list-group">
-      {% for sub in subcategories %}
-        <a class="list-group-item list-group-item-action text-break"
-           href="{% url 'bom_picker' kind oid %}?section={{ section }}&category={{ sub.pk }}"
-           hx-get="{% url 'bom_picker' kind oid %}?section={{ section }}&category={{ sub.pk }}" hx-target="#bom-modal-body">📁 {{ sub.name }}</a>
-      {% endfor %}
-      {% for item in items %}
-        <a class="list-group-item list-group-item-action d-flex align-items-center gap-2"
-           href="{% url 'bom_pick_item' kind oid item.pk %}"
-           hx-get="{% url 'bom_pick_item' kind oid item.pk %}" hx-target="#bom-modal-body">
-          {% if item.photo_thumb %}
-            <img src="{{ item.photo_thumb.url }}" alt="" width="40" height="40" class="rounded flex-shrink-0" style="object-fit: cover">
-          {% endif %}
-          <span class="text-break">
-            {{ item.name }}
-            {% if query and item.category %}<br><small class="text-body-secondary">{{ item.category.name }}</small>{% endif %}
-          </span>
-        </a>
-      {% empty %}
-        {% if not subcategories %}
-          <div class="list-group-item text-body-secondary">{% if query %}Ничего не найдено.{% else %}Здесь позиций нет.{% endif %}</div>
+    {% for item in items %}
+      <a class="px-card flex items-center gap-3"
+         href="{% url 'bom_pick_item' kind oid item.pk %}"
+         hx-get="{% url 'bom_pick_item' kind oid item.pk %}" hx-target="#bom-modal-body">
+        {% if item.photo_thumb %}
+          <img src="{{ item.photo_thumb.url }}" alt="" width="40" height="40" class="size-10 shrink-0 object-cover">
         {% endif %}
-      {% endfor %}
-    </div>
-    {% if items|length >= limit %}<p class="small text-body-secondary mt-2">Показаны первые {{ limit }} — уточните поиск.</p>{% endif %}
-    <p class="small text-body-secondary mt-2 mb-0">Снятые с производства и архивные позиции здесь не показываются.</p>
+        <span class="min-w-0 break-words">
+          <span class="font-semibold">{{ item.name }}</span>
+          {% if query and item.category %}<span class="block text-[13px] text-ink-soft">{{ item.category.name }}</span>{% endif %}
+        </span>
+      </a>
+    {% empty %}
+      {% if not subcategories %}
+        <p class="px-card text-ink-soft">{% if query %}Ничего не найдено.{% else %}Здесь позиций нет.{% endif %}</p>
+      {% endif %}
+    {% endfor %}
   </div>
+  {% if items|length >= limit %}<p class="mt-2 text-[13px] text-ink-soft">Показаны первые {{ limit }} — уточните поиск.</p>{% endif %}
+  <p class="mt-2 text-[13px] text-ink-soft">Снятые с производства и архивные позиции здесь не показываются.</p>
 </div>
 {% endwith %}
