@@ -74,7 +74,6 @@
   --t-field-ink: var(--t-ink);                /* текст в поле ввода (у светлых полей — тёмный) */
   --t-tab-active: var(--t-btn2);              /* выбранная вкладка */
   --t-tab-active-ink: var(--t-btn2-ink);
-  --t-scene-focus: center;                    /* какая часть сцены видна в полосе на телефоне */
   --t-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1H7v1H6v1H5v1H3V3H2V2H1V1H0z' fill='%23302118'/%3E%3C/svg%3E");
 
   color-scheme: dark;
@@ -183,8 +182,7 @@
 [data-theme="projects"] {
   --t-page: #2d2a21;
   --t-scene-wide: url("../img/scenes/projects-wide.webp");
-  --t-scene-tall: url("../img/scenes/projects-wide.webp");
-  --t-scene-focus: 78% center;
+  --t-scene-tall: url("../img/scenes/projects-tall.webp");
   --t-nav: #2d2a21;
   --t-nav-line: rgb(177 147 95 / 0.5);
   --t-nav-text: #f4ead4;
@@ -210,8 +208,7 @@
 [data-theme="kb"] {
   --t-page: #2a1f27;
   --t-scene-wide: url("../img/scenes/kb-wide.webp");
-  --t-scene-tall: url("../img/scenes/kb-wide.webp");
-  --t-scene-focus: 72% center;
+  --t-scene-tall: url("../img/scenes/kb-tall.webp");
   --t-nav: #31242d;
   --t-nav-line: rgb(183 154 172 / 0.5);
   --t-nav-text: #f6e9ef;
@@ -237,8 +234,7 @@
 [data-theme="staff"] {
   --t-page: #26302a;
   --t-scene-wide: url("../img/scenes/staff-wide.webp");
-  --t-scene-tall: url("../img/scenes/staff-wide.webp");
-  --t-scene-focus: 28% center;
+  --t-scene-tall: url("../img/scenes/staff-tall.webp");
   --t-nav: #232c27;
   --t-nav-line: rgb(169 197 154 / 0.45);
   --t-nav-text: #f2f0e0;
@@ -268,8 +264,7 @@
 [data-theme="settings"] {
   --t-page: #18222d;
   --t-scene-wide: url("../img/scenes/settings-wide.webp");
-  --t-scene-tall: url("../img/scenes/settings-wide.webp");
-  --t-scene-focus: 18% center;
+  --t-scene-tall: url("../img/scenes/settings-tall.webp");
   --t-nav: #192531;
   --t-nav-line: rgb(127 151 168 / 0.5);
   --t-nav-text: #f2ead8;
@@ -361,19 +356,6 @@
     body::before {
       background-image: var(--t-scene-tall);
       background-position: center top;
-    }
-  }
-
-  /* Темы второго набора: на телефоне сцена — полоса под шапкой, ниже сплошной фон,
-     окно страницы заходит на полосу снизу (как в макетах). */
-  @media (max-width: 767.98px) {
-    html[data-banner] body::before {
-      position: absolute;
-      inset: 54px 0 auto 0;
-      height: 290px;
-      background-image: var(--t-scene-wide);
-      background-position: var(--t-scene-focus);
-      mask-image: linear-gradient(to bottom, #000 70%, transparent);
     }
   }
 
