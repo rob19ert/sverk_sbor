@@ -1,0 +1,9 @@
+{# Колокольчик в шапке. Раз в минуту HTMX запрашивает его заново (views.bell) и заменяет целиком. #}
+<a id="bell" href="{% url 'notifications' %}"
+   class="relative inline-flex size-11 shrink-0 items-center justify-center text-nav-text no-underline hover:no-underline"
+   hx-get="{% url 'notifications_bell' %}" hx-trigger="every 60s" hx-swap="outerHTML"
+   aria-label="Уведомления{% if unread_notifications %}: непрочитанных — {{ unread_notifications }}{% endif %}"
+   title="Уведомления">
+  <svg width="22" height="20" viewBox="0 0 11 10" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M5 0h1v1H5zM4 1h3v1H4zM3 2h5v1H3zM2 3h7v4H2zM1 7h9v1H1zM4 9h3v1H4z"/></svg>
+  {% if unread_notifications %}<span class="px-badge absolute top-0.5 right-0" aria-hidden="true">{% if unread_notifications > 99 %}99+{% else %}{{ unread_notifications }}{% endif %}</span>{% endif %}
+</a>

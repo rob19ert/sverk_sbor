@@ -1,4 +1,4 @@
-{% load static people %}<!doctype html>
+{% load static people ui %}<!doctype html>
 {# Новый каркас (Tailwind). Тема (data-theme) выбирается по разделу — apps/core/themes.py. #}
 <html lang="ru" data-theme="{{ theme|default:'workshop' }}"{% if theme_banner %} data-banner{% endif %}>
 <head>
@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Портал{% endblock %} — Сборочный отдел</title>
   <link rel="preload" href="{% static 'fonts/HomeVideo-Regular.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static_v 'css/app.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
 {# Токен CSRF для всех HTMX-запросов: без него Django отклонит POST. #}
@@ -25,19 +25,27 @@
           {{ title }}{% if name == "warehouse" and stock_badge %}<span class="px-badge ml-1.5" title="Ждут вашего решения">{{ stock_badge }}</span>{% endif %}
         </a>
       {% endfor %}
-      <span class="ml-auto max-w-48 truncate font-pixel text-[12px] text-nav-text">{{ user|person }}</span>
-      <form method="post" action="{% url 'logout' %}">
+    </nav>
+
+    {# Справа: поиск (ноутбук), колокольчик, имя и «Выйти» (ноутбук), ☰ (телефон и узкий ноутбук). #}
+    <div class="ml-auto flex h-full items-center gap-1 xl:ml-0 xl:gap-3">
+      <a href="{% url 'search' %}" class="hidden size-11 items-center justify-center text-nav-text xl:inline-flex" aria-label="Поиск" title="Поиск">
+        <svg width="22" height="22" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v3H0zM7 2h1v3H7zM1 5h1v1H1zM6 5h1v1H6zM2 6h4v1H2zM6 6h2v1H6zM7 7h2v1H7zM8 8h2v1H8zM9 9h2v2H9z"/></svg>
+      </a>
+      {% include "notifications/_bell.html" %}
+      <span class="hidden max-w-48 truncate font-pixel text-[12px] text-nav-text xl:inline">{{ user|person }}</span>
+      <form method="post" action="{% url 'logout' %}" class="hidden xl:block">
         {% csrf_token %}
         <button type="submit" class="px-btn px-btn-sm px-btn-light">Выйти</button>
       </form>
-    </nav>
 
     {# Телефон: кнопка ☰ открывает шторку с остальными разделами. #}
-    <button type="button" class="relative ml-auto inline-flex size-11 cursor-pointer items-center justify-center text-nav-text xl:hidden"
+    <button type="button" class="relative inline-flex size-11 cursor-pointer items-center justify-center text-nav-text xl:hidden"
             data-dialog-open="drawer" aria-label="Меню{% if stock_badge %}: на складе ждут решения — {{ stock_badge }}{% endif %}" aria-controls="drawer">
       <svg width="22" height="18" viewBox="0 0 11 9" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h11v1H0zM0 4h11v1H0zM0 8h11v1H0z"/></svg>
       {% if stock_badge %}<span class="px-badge absolute top-0.5 right-0" aria-hidden="true">{{ stock_badge }}</span>{% endif %}
     </button>
+    </div>
   </div>
 </header>
 
@@ -48,11 +56,15 @@
       <span class="font-pixel text-[14px] text-nav-text">{{ user|person }}</span>
       <button type="button" class="inline-flex size-11 cursor-pointer items-center justify-center font-pixel text-[20px] text-nav-text" data-dialog-close aria-label="Закрыть меню">×</button>
     </div>
+    <div class="mb-3">{% include "home/_search_form.html" with form_id="drawer-q" query="" %}</div>
     {% for name, title in menu_items %}
       <a class="px-nav-link border-b border-nav-line" href="{% url name %}"{% if menu_active == name %} aria-current="page"{% endif %}>
         {{ title }}{% if name == "warehouse" and stock_badge %} <span class="px-badge" title="Ждут вашего решения">{{ stock_badge }}</span>{% endif %}
       </a>
     {% endfor %}
+    <a class="px-nav-link border-b border-nav-line" href="{% url 'notifications' %}">
+      Уведомления{% if unread_notifications %} <span class="px-badge">{{ unread_notifications }}</span>{% endif %}
+    </a>
     <a class="px-nav-link border-b border-nav-line" href="{% url 'scan' %}">Сканировать</a>
     <form method="post" action="{% url 'logout' %}" class="mt-auto">
       {% csrf_token %}
@@ -78,7 +90,7 @@
   {% block content %}{% endblock %}
 </main>
 
-<script src="{% static 'js/ui.js' %}"></script>
+<script src="{% static_v 'js/ui.js' %}"></script>
 <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>

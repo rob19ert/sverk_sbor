@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load people ui project_tags %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<div class="px-home-gap md:hidden" aria-hidden="true"></div>
+<div class="grid gap-4 lg:ml-auto lg:w-[52%]">
+
+  <section class="px-window">
+    <div class="px-head">
+      <h1>Главная</h1>
+      <p class="font-pixel text-[13px] text-ink-soft">{{ user|person }}</p>
+    </div>
+    <div class="mt-3">{% include "home/_search_form.html" with form_id="home-q" %}</div>
+  </section>
+
+  {# ---------- Мои задачи ---------- #}
+  <section class="px-window" aria-labelledby="my-tasks-title" data-block="my-tasks">
+    <div class="px-head">
+      <h2 id="my-tasks-title" class="text-[20px]">Мои задачи</h2>
+      <a class="px-btn px-btn-sm" href="{% url 'tasks' %}?scope=mine">Все мои задачи</a>
+    </div>
+    {% if my_tasks %}
+      <ul class="mt-3 grid gap-1" role="list">
+        {% for task in my_tasks %}
+          <li>
+            <a href="{% url 'task_detail' task.pk %}" class="px-card">
+              <div class="font-pixel text-[15px] break-words">{{ task.title }}</div>
+              <div class="mt-1 flex flex-wrap justify-between gap-x-3 font-pixel text-[12px] text-ink-soft">
+                <span class="break-words">{{ task.get_status_display }}{% if task.project %} · {{ task.project.name }}{% endif %}</span>
+                <span class="whitespace-nowrap{% if task.is_overdue %} text-alert{% endif %}">{% if task.is_overdue %}Просрочено · {% endif %}до {{ task.deadline|date:"d.m.Y" }}</span>
+              </div>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if my_tasks_count > my_tasks|length %}
+        <p class="mt-2 font-pixel text-[12px] text-ink-soft">Показаны {{ my_tasks|length }} из {{ my_tasks_count }}.</p>
+      {% endif %}
+    {% else %}
+      <p class="px-card mt-3 text-ink-soft">Открытых задач нет.</p>
+    {% endif %}
+  </section>
+
+  {# ---------- Руководителю ---------- #}
+  {% if is_manager %}
+    <section class="px-window" aria-labelledby="review-title" data-block="review">
+      <h2 id="review-title" class="text-[20px]">На проверке у меня</h2>
+      {% if review_tasks %}
+        <ul class="mt-3 grid gap-1" role="list">
+          {% for task in review_tasks %}
+            <li><a href="{% url 'task_detail' task.pk %}" class="px-card">
+              <div class="font-pixel text-[14px] break-words">{{ task.title }}</div>
+              <div class="mt-1 font-pixel text-[12px] text-ink-soft">{% if task.project %}{{ task.project.name }} · {% endif %}до {{ task.deadline|date:"d.m.Y" }}</div>
+            </a></li>
+          {% endfor %}
+        </ul>
+        {% if review_count > review_tasks|length %}<p class="mt-2 font-pixel text-[12px] text-ink-soft">Показаны {{ review_tasks|length }} из {{ review_count }}.</p>{% endif %}
+      {% else %}
+        <p class="mt-2 text-ink-soft">Ничего не ждёт проверки.</p>
+      {% endif %}
+    </section>
+
+    {% if pending_count or discrepancy_count %}
+      <section class="px-window" aria-label="Склад: ждут решения" data-block="stock-actions">
+        <h2 class="text-[20px]">Склад ждёт решения</h2>
+        <div class="mt-3 grid gap-1">
+          {% if pending_count %}
+            <a class="px-card font-pixel text-[14px]" href="{% url 'stock_confirmations' %}">Списания на подтверждение: {{ pending_count }}</a>
+          {% endif %}
+          {% if discrepancy_count %}
+            <a class="px-card font-pixel text-[14px]" href="{% url 'stock_discrepancies' %}">Открытые расхождения: {{ discrepancy_count }}</a>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="px-window" aria-labelledby="my-projects-title" data-block="my-projects">
+      <h2 id="my-projects-title" class="text-[20px]">Мои проекты</h2>
+      {% if my_projects %}
+        <ul class="mt-3 grid gap-1" role="list">
+          {% for project in my_projects %}
+            <li><a href="{% url 'project_detail' project.pk %}" class="px-card flex flex-wrap items-center justify-between gap-2">
+              <span class="font-pixel text-[14px] break-words">{{ project.name }}</span>
+              <span class="flex items-center gap-2 font-pixel text-[12px]">
+                <span class="px-chip {{ project.status|status_chip }}">{{ project.get_status_display }}</span>
+                <span class="whitespace-nowrap">до {{ project.deadline|date:"d.m.Y" }}</span>
+              </span>
+            </a></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-2 text-ink-soft">Проектов в работе нет.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {# ---------- Ответственному за склад ---------- #}
+  {% if is_stock_keeper %}
+    <section class="px-window" aria-labelledby="low-title" data-block="low-stock">
+      <h2 id="low-title" class="text-[20px]">Мало на складе</h2>
+      {% if low_items %}
+        <ul class="mt-3 grid gap-1" role="list">
+          {% for item in low_items %}
+            <li><a href="{% url 'item_detail' item.pk %}" class="px-card flex flex-wrap justify-between gap-x-3">
+              <span class="break-words">{{ item.name }}</span>
+              <span class="font-pixel text-[12px] whitespace-nowrap text-alert">{{ item.total }} из мин. {{ item.min_stock }}</span>
+            </a></li>
+          {% endfor %}
+        </ul>
+        {% if low_count > low_items|length %}<p class="mt-2 font-pixel text-[12px] text-ink-soft">Показаны {{ low_items|length }} из {{ low_count }}.</p>{% endif %}
+      {% else %}
+        <p class="mt-2 text-ink-soft">Всего хватает.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {# ---------- Уведомления ---------- #}
+  <section class="px-window" aria-labelledby="notif-title" data-block="notifications">
+    <div class="px-head">
+      <h2 id="notif-title" class="text-[20px]">Уведомления</h2>
+      <a class="px-btn px-btn-sm" href="{% url 'notifications' %}">Все</a>
+    </div>
+    {% if notifications %}
+      <ul class="mt-3 grid gap-1" role="list">
+        {% for n in notifications %}
+          <li><a href="{% url 'notification_open' n.pk %}" class="px-card{% if n.is_read %} opacity-70{% else %} border-l-[6px] border-l-primary{% endif %}">
+            <div class="break-words{% if not n.is_read %} font-semibold{% endif %}">{% if not n.is_read %}<span class="sr-only">Новое: </span>{% endif %}{{ n.text }}</div>
+            <div class="mt-1 font-pixel text-[12px] text-ink-soft">{{ n.created_at|date:"d.m.Y H:i" }}</div>
+          </a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-ink-soft">Уведомлений пока нет.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

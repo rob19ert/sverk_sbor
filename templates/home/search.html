@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% if query %}Поиск: {{ query }}{% else %}Поиск{% endif %}{% endblock %}
+{% block content %}
+<div class="xl:mx-auto xl:w-[68%] 2xl:w-[60%]">
+
+  <section class="px-window">
+    <h1>Поиск</h1>
+    <div class="mt-3">{% include "home/_search_form.html" with form_id="search-q" autofocus=True %}</div>
+    <p class="mt-2 text-[13px] text-ink-soft">Ищет по названиям задач, проектов, позиций каталога, коробок и записей базы знаний. Архив не показывается.</p>
+  </section>
+
+  <div class="px-scene-gap md:hidden" aria-hidden="true"></div>
+
+  {% if too_short %}
+    <section class="px-window mt-4"><p class="text-ink-soft">Введите хотя бы 2 буквы.</p></section>
+  {% elif query %}
+    <section class="px-window mt-4" aria-label="Результаты поиска">
+      {% if found %}
+        <p class="font-pixel text-[13px] text-ink-soft">Найдено: {{ found }}</p>
+      {% else %}
+        <p class="text-ink-soft">По запросу «{{ query }}» ничего не нашлось.</p>
+      {% endif %}
+
+      {% for group in groups %}{% if group.total %}
+        <div class="mt-4" data-group="{{ group.title }}">
+          <h2 class="text-[18px]">{{ group.title }} <span class="font-pixel text-[13px] text-ink-soft">{{ group.total }}</span></h2>
+          <ul class="mt-2 grid gap-1" role="list">
+            {% for obj in group.results %}
+              <li>
+                {% if group.title == "Задачи" %}
+                  <a class="px-card" href="{% url 'task_detail' obj.pk %}">
+                    <div class="font-pixel text-[14px] break-words">{{ obj.title }}</div>
+                    <div class="mt-1 font-pixel text-[12px] text-ink-soft">№ {{ obj.pk }} · {{ obj.get_status_display }}{% if obj.project %} · {{ obj.project.name }}{% endif %} · до {{ obj.deadline|date:"d.m.Y" }}</div>
+                  </a>
+                {% elif group.title == "Проекты" %}
+                  <a class="px-card" href="{% url 'project_detail' obj.pk %}">
+                    <div class="font-pixel text-[14px] break-words">{{ obj.name }}</div>
+                    <div class="mt-1 font-pixel text-[12px] text-ink-soft">{{ obj.get_status_display }} · до {{ obj.deadline|date:"d.m.Y" }}</div>
+                  </a>
+                {% elif group.title == "Каталог" %}
+                  <a class="px-card" href="{% url 'item_detail' obj.pk %}">
+                    <div class="break-words">{{ obj.name }}</div>
+                    <div class="mt-1 font-pixel text-[12px] text-ink-soft">{{ obj.get_section_display }}{% if obj.is_discontinued %} · снят с производства{% endif %}</div>
+                  </a>
+                {% elif group.title == "Склад" %}
+                  <a class="px-card" href="{% url 'box_detail' obj.code %}">
+                    <div class="break-words">{{ obj.item.name }}</div>
+                    <div class="mt-1 font-pixel text-[12px] text-ink-soft"><span class="px-code">{{ obj.code }}</span> · {{ obj.location.full_name }} · {{ obj.quantity }} шт.</div>
+                  </a>
+                {% else %}
+                  <a class="px-card" href="{% url 'kb_entry' obj.pk %}">
+                    <div class="break-words">{{ obj.title }}</div>
+                    {% if obj.description %}<div class="mt-1 text-[13px] break-words text-ink-soft">{{ obj.description|truncatechars:120 }}</div>{% endif %}
+                  </a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          {% if group.total > limit %}
+            <p class="mt-2 font-pixel text-[12px] text-ink-soft">
+              Показаны первые {{ limit }}.
+              {% if group.more_url %}<a href="{{ group.more_url }}">Показать все в разделе</a>{% else %}Уточните запрос.{% endif %}
+            </p>
+          {% endif %}
+        </div>
+      {% endif %}{% endfor %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

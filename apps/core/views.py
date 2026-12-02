@@ -15,13 +15,6 @@ from .signals import comment_added
 from .themes import DEFAULT_THEME, THEMES, theme_context
 
 
-def home(request):
-    """Стартовая страница портала — список задач (настоящая главная появится на шаге 10)."""
-    from apps.tasks.views import task_list
-
-    return task_list(request)
-
-
 def stub(request, title):
     """Заглушка для разделов, которые ещё не сделаны."""
     return render(request, "core/stub.html", {"title": title})

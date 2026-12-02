@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     "apps.tasks",
     "apps.stock",
     "apps.kb",
+    "apps.notifications",
+    "apps.home",
 ]
 
 MIDDLEWARE = [
@@ -70,6 +72,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.menu",
                 "apps.stock.context_processors.stock_badge",
+                "apps.notifications.context_processors.bell",
             ],
         },
     },

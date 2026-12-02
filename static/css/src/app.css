@@ -37,7 +37,8 @@
 
 /* «Мастерская у окна» — тёплая коричневая. Тема по умолчанию. */
 :root,
-[data-theme="workshop"] {
+[data-theme="workshop"],
+[data-theme="home"] {
   --t-page: #3a2519;                          /* цвет под картинкой, пока она грузится */
   --t-scene-wide: url("../img/scenes/workshop-wide.webp");
   --t-scene-tall: url("../img/scenes/workshop-tall.webp");
@@ -77,6 +78,14 @@
   --t-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1H7v1H6v1H5v1H3V3H2V2H1V1H0z' fill='%23302118'/%3E%3C/svg%3E");
 
   color-scheme: dark;
+}
+
+/* Главная: те же цвета, что у «Мастерской у окна», своя сцена — лягушонок у двери мастерской.
+   На ноутбуке он слева — окна главной справа; на телефоне сверху — окна ниже (px-home-gap). */
+[data-theme="home"] {
+  --t-page: #2f4a45;
+  --t-scene-wide: url("../img/scenes/home-wide.webp");
+  --t-scene-tall: url("../img/scenes/home-tall.webp");
 }
 
 /* «Почта смены» — светлая сиреневая, бумага. Каталог. */
@@ -707,6 +716,13 @@
   }
   .px-subtitle {
     @apply mt-1 font-pixel text-[14px] text-ink-soft md:text-[16px];
+  }
+
+  /* Главная на телефоне: окна начинаются под лягушонком (ноги — на 46% высоты картинки 1:2).
+     Картинка заполняет экран по высоте (46vh) или по ширине (92vw = 46% от 2×ширины) — берём большее;
+     70px — шапка и верхний отступ страницы. */
+  .px-home-gap {
+    height: calc(max(46vh, 92vw) - 70px);
   }
 
   /* Промежуток, через который видна сцена (как в макете на телефоне). */

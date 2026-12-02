@@ -13,6 +13,8 @@ urlpatterns = [
     path("", include("apps.tasks.urls")),
     path("", include("apps.stock.urls")),
     path("", include("apps.kb.urls")),
+    path("", include("apps.notifications.urls")),
+    path("", include("apps.home.urls")),
     path("", include("apps.core.urls")),
     # Загруженные файлы (фото каталога): без входа не открыть.
     re_path(r"^media/(?P<path>.*)$", media, name="media"),

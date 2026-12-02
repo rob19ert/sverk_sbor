@@ -82,9 +82,12 @@ class ThemeTests(TestCase):
                 self.assertEqual(self._theme(url), theme)
 
     def test_other_sections_are_workshop(self):
-        for name in ["home", "tasks", "login"]:
+        for name in ["tasks", "search", "notifications", "login"]:
             with self.subTest(section=name):
                 self.assertEqual(self._theme(reverse(name)), "workshop")
+
+    def test_home_has_own_theme(self):
+        self.assertEqual(self._theme(reverse("home")), "home")
 
     def test_unknown_page_falls_back_to_default(self):
         from django.test import RequestFactory

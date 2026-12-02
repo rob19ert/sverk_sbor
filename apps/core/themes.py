@@ -10,6 +10,7 @@
 # Название темы → подпись (для витрины /styleguide/).
 THEMES = {
     "workshop": "Мастерская у окна",
+    "home": "Главная",
     "mail": "Почта смены",
     "night": "Ночная смена",
     "projects": "Проекты",
@@ -38,6 +39,7 @@ APP_THEMES = {
 # Отдельные адреса (имя url) → тема. Главнее APP_THEMES.
 URL_THEMES = {
     "portal_settings": "settings",
+    "home": "home",
 }
 
 

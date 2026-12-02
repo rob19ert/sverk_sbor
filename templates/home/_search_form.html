@@ -1,0 +1,9 @@
+{# Форма общего поиска. Параметры: form_id — уникальный id поля (на странице может быть две формы), query, autofocus. #}
+<form method="get" action="{% url 'search' %}" role="search">
+  <label for="{{ form_id }}" class="sr-only">Поиск по порталу</label>
+  <div class="flex gap-2">
+    <input type="search" name="q" id="{{ form_id }}" value="{{ query|default:'' }}" maxlength="100" class="min-w-0 flex-1"
+           placeholder="Задача, проект, позиция, коробка…"{% if autofocus %} autofocus{% endif %}>
+    <button type="submit" class="px-btn">Найти</button>
+  </div>
+</form>

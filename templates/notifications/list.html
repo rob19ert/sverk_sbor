@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load people %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+<div class="xl:mx-auto xl:w-[68%] 2xl:w-[60%]">
+
+  <section class="px-window px-head">
+    <h1>Уведомления</h1>
+    {% if unread_notifications %}
+      <form method="post" action="{% url 'notifications_read_all' %}">
+        {% csrf_token %}
+        <button type="submit" class="px-btn">Отметить все прочитанными</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <div class="px-scene-gap md:hidden" aria-hidden="true"></div>
+
+  <section class="px-window mt-4" aria-label="Список уведомлений">
+    {% if notifications %}
+      <ul class="grid gap-1" role="list">
+        {% for n in notifications %}
+          <li>
+            <a href="{% url 'notification_open' n.pk %}" class="px-card{% if n.is_read %} opacity-70{% else %} border-l-[6px] border-l-primary{% endif %}"{% if not n.is_read %} data-unread{% endif %}>
+              <div class="break-words{% if not n.is_read %} font-semibold{% endif %}">{% if not n.is_read %}<span class="sr-only">Новое: </span>{% endif %}{{ n.text }}</div>
+              <div class="mt-1 font-pixel text-[12px] text-ink-soft">
+                {{ n.get_kind_display }}{% if n.created_by %} · {{ n.created_by|person }}{% endif %} · {{ n.created_at|date:"d.m.Y H:i" }}
+              </div>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="px-card text-ink-soft">Уведомлений пока нет. Здесь появятся назначенные вам задачи, комментарии и дела по складу.</p>
+    {% endif %}
+
+    <div class="mt-4">{% include "ui/_pager.html" %}</div>
+  </section>
+</div>
+{% endblock %}

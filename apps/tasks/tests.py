@@ -429,9 +429,10 @@ class OverdueAndListTests(TasksTestCase):
         page = self.client.get(url, {"overdue": "on"})
         self.assertEqual([t.title for t in page.context["tasks"]], ["Просроченная"])
 
-    def test_home_is_task_list(self):
+    def test_task_list_has_own_address(self):
+        # Главная (/) теперь своя страница (apps/home), список задач — по /tasks/.
         self.client.force_login(self.assembler)
-        response = self.client.get(reverse("home"))
+        response = self.client.get(reverse("tasks"))
         self.assertTemplateUsed(response, "tasks/task_list.html")
 
 
