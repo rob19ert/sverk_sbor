@@ -2,9 +2,9 @@
 {% load people ui %}
 {% block title %}Задачи{% endblock %}
 {% block content %}
-{# Макет «Мастерская у окна»: на ноутбуке окно справа, слева видна сцена; на телефоне — плашка, сцена, список. #}
-{# На ноутбуке окно по центру и почти вплотную к меню (-mt-6 гасит часть общего отступа страницы). #}
-<div class="xl:-mt-6 xl:mx-auto xl:w-[68%] 2xl:w-[60%]">
+{# Макет «Мастерская у окна»: на ноутбуке (от 1024 px) окна справа, слева видны лягушонок и дрон на столе. #}
+{# На телефоне — плашка, сцена, список. -mt-6 гасит часть общего отступа страницы (окна почти вплотную к меню). #}
+<div class="lg:-mt-6 lg:ml-auto lg:w-[50%]">
 
   <section class="px-window px-head">
     <h1>Задачи</h1>
@@ -45,8 +45,8 @@
     </p>
 
     {% if tasks %}
-      {# Ноутбук — таблица. #}
-      <div class="px-table-wrap mt-3 hidden md:block">
+      {# Планшет (768–1023 px) — таблица; на ноутбуке окно узкое (слева сцена), там карточки, как на телефоне. #}
+      <div class="px-table-wrap mt-3 hidden md:block lg:hidden">
         <table class="px-table">
           <thead>
             <tr><th scope="col">Задача</th><th scope="col">Проект</th><th scope="col">Исполнитель</th><th scope="col">Статус</th><th scope="col">Срок ↑</th></tr>
@@ -75,8 +75,8 @@
         </table>
       </div>
 
-      {# Телефон — карточки в три строки. #}
-      <div class="mt-3 grid gap-1 md:hidden">
+      {# Телефон и ноутбук — карточки в три строки. #}
+      <div class="mt-3 grid gap-1 md:hidden lg:grid">
         {% for task in tasks %}
           <a href="{% url 'task_detail' task.pk %}" class="px-card{% if task.is_closed %} opacity-70{% endif %}">
             <div class="font-pixel text-[15px] break-words">{{ task.title }}</div>
@@ -102,4 +102,11 @@
     </div>
   </section>
 </div>
+
+{# Дрон на столе лягушонка (static/js/drone.js): холст позади окон, по нажатию на дрон — полёт. #}
+<canvas class="pointer-events-none fixed inset-0 z-[-1] hidden size-full lg:block" data-drone-canvas aria-hidden="true"></canvas>
+<button type="button" class="fixed z-[1] hidden cursor-pointer bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 lg:block"
+        data-drone-hit aria-label="Дрон: взлететь" title="Взлететь"></button>
 {% endblock %}
+
+{% block extra_js %}<script src="{% static_v 'js/drone.js' %}"></script>{% endblock %}
